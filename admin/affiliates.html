@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Affiliates · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.aff-mail{display:flex;align-items:center;gap:10px;min-width:210px}
+.aff-mail .mail{word-break:normal;white-space:nowrap}
+.aff-mail .av{width:30px;height:30px;font-size:10.5px}
+.aff-mail small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.web{color:var(--ink);font-weight:700;max-width:150px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.web:hover{color:var(--red);text-decoration:underline}
+.ct-l{display:grid;gap:2px;font-size:11.5px;font-weight:700}
+.ct-l .web{font-size:12.5px;margin-bottom:2px}
+.ct-l span{color:var(--muted)}
+.ct-l span{display:flex;gap:6px;white-space:nowrap}
+.ct-l em{font-style:normal;color:var(--faint);font-weight:800;font-size:10px;letter-spacing:.05em;width:20px}
+.na{color:var(--faint);font-weight:600}
+.toolbar .sel{width:220px}
+@media (max-width:767px){ #modSel{flex:1} .aff-mail{min-width:0} .aff-mail .mail{white-space:normal;word-break:break-all} .toolbar .sel{width:100%} .toolbar .grow{min-width:100%} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Affiliates</b></div><h1>Affiliates</h1></div>
+    <div class="top-r"><button class="btn red pill" id="addBtn">Add affiliate</button></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('affiliates');</script>
+
+  <main class="wrap">
+    <section class="card panel" aria-label="Affiliates">
+      <div class="ph">
+        <div><h2>All affiliates</h2><small id="phSub">—</small></div>
+        <div class="ph-r"><div class="seg dark" id="stSeg" role="group" aria-label="Status"></div></div>
+      </div>
+      <div class="pb">
+        <div class="toolbar">
+          <label class="search grow"><input id="q" type="search" placeholder="Search email, website or Telegram…" aria-label="Search affiliates" /></label>
+          <div id="modSel"></div>
+          <span class="tot soft"><b id="found">0</b> found</span>
+        </div>
+        <div class="bulk" id="bulk"><span><b id="selN">0</b> selected</span>
+          <div class="sp"><button class="btn sm white" data-b="active">Activate</button><button class="btn sm ghost-d" data-b="inactive">Deactivate</button><button class="btn sm red" data-b="delete">Delete</button><button class="btn sm ghost-d" data-b="clear">Clear</button></div>
+        </div>
+        <div class="tbl-w">
+          <table class="tbl cards num">
+            <thead><tr><th class="chk"><input type="checkbox" id="all" aria-label="Select all on this page" /></th><th>No</th><th>Email</th><th>Payment</th><th>Website &amp; contact</th><th>Created</th><th>Status</th><th class="r">Balance</th><th class="r">Action</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><small id="showing"></small><div class="pg" id="pg"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+$('#addBtn').innerHTML = ICON.plus + 'Add affiliate';
+$('.search').insertAdjacentHTML('afterbegin', ICON.search);
+
+const PER = 20;
+const params = new URLSearchParams(location.search);
+let status = params.get('status') || 'all', mod = 'all', q = params.get('q') || '', page = 1;
+const picked = new Set();
+$('#q').value = q;
+$('#modSel').innerHTML = selHTML('mod', [['all', 'All moderators'], ...MODERATORS.map(m => [m, m])], 'all', 'Moderator');
+$('#mod').onchange = e => { mod = e.target.value; page = 1; render(); };
+
+const ST = { active: 'green', pending: 'amber', inactive: 'gray' };
+const PAYC = { Bank: 'ink', Payoneer: 'red', Crypto: 'red', 'N/A': 'gray' };
+
+function seg() {
+  const n = s => s === 'all' ? AFFILIATES.length : AFFILIATES.filter(a => a.status === s).length;
+  $('#stSeg').innerHTML = ['all', 'active', 'pending', 'inactive'].map(s => `<button data-s="${s}" aria-pressed="${s === status}">${s[0].toUpperCase() + s.slice(1)}<i>${n(s)}</i></button>`).join('');
+  $('#phSub').textContent = `${AFFILIATES.length} total · ${n('active')} active · ${n('pending')} waiting for approval`;
+}
+$('#stSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; status = b.dataset.s; page = 1; render(); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim().toLowerCase(); page = 1; render(); }, 150); };
+
+function list() {
+  return AFFILIATES.filter(a => (status === 'all' || a.status === status) && (mod === 'all' || a.moderator === mod) &&
+    (!q || (a.email + ' ' + a.web + ' ' + a.tg + ' ' + a.skype).toLowerCase().includes(q)));
+}
+function row(a, i) {
+  return `<tr data-id="${a.id}" class="${picked.has(a.id) ? 'sel-row' : ''}">
+    <td class="chk"><input type="checkbox" ${picked.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.email)}" /></td>
+    <td class="no muted">${i}</td>
+    <td class="wide" data-label="Email"><div class="aff-mail"><span class="av" style="background:${avColor(a.email)}">${initials(a.email)}</span><div style="min-width:0"><a class="mail" href="affiliate.html?id=${a.id}">${esc(a.email)}</a><small>ID #${a.id}</small></div></div></td>
+    <td data-label="Payment"><span class="chip ${PAYC[a.pay]}">${esc(a.pay)}</span></td>
+    <td data-label="Website & contact" class="wide">${a.web || a.skype || a.tg ? `<div class="ct-l">${a.web ? `<a class="web" href="${esc(a.web)}" target="_blank" rel="noopener">${esc(a.web.replace(/^https?:\/\//, ''))}</a>` : ''}${a.skype ? `<span><em>SK</em>${esc(a.skype)}</span>` : ''}${a.tg ? `<span><em>TG</em>${esc(a.tg)}</span>` : ''}</div>` : '<span class="na">N/A</span>'}</td>
+    <td data-label="Created"><span class="when">${ICON.cal}${fmtD(a.created)}</span></td>
+    <td data-label="Status"><span class="chip ${ST[a.status]}">${a.status}</span></td>
+    <td class="r" data-label="Balance"><span class="money ${a.balance ? 'good' : ''}">${usd(a.balance)}</span></td>
+    <td class="r act"><span class="acts"><button data-a="view" title="View" aria-label="View ${esc(a.email)}">${ICON.eye}</button><button data-a="edit" title="Edit" aria-label="Edit ${esc(a.email)}">${ICON.edit}</button><button class="del" data-a="del" title="Delete" aria-label="Delete ${esc(a.email)}">${ICON.del}</button></span></td></tr>`;
+}
+function render() {
+  seg();
+  const L = list(), pages = Math.max(1, Math.ceil(L.length / PER)); page = Math.min(page, pages);
+  const slice = L.slice((page - 1) * PER, page * PER);
+  $('#found').textContent = fmt(L.length);
+  $('#rows').innerHTML = slice.length ? slice.map((a, i) => row(a, (page - 1) * PER + i + 1)).join('') :
+    `<tr class="empty-row"><td colspan="9"><div class="empty"><b>No affiliates found</b>Try a different status, moderator or search.</div></td></tr>`;
+  $('#showing').textContent = L.length ? `Showing ${(page - 1) * PER + 1}–${(page - 1) * PER + slice.length} of ${fmt(L.length)}` : '';
+  pager($('#pg'), page, pages, p => { page = p; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#all').checked = slice.length && slice.every(a => picked.has(a.id));
+  bulk();
+}
+function bulk() { $('#selN').textContent = picked.size; $('#bulk').classList.toggle('on', picked.size > 0); }
+
+$('#all').onchange = e => { const L = list().slice((page - 1) * PER, page * PER); L.forEach(a => e.target.checked ? picked.add(a.id) : picked.delete(a.id)); render(); };
+$('#rows').onchange = e => { if (e.target.type !== 'checkbox') return; const tr = e.target.closest('tr'), id = +tr.dataset.id; e.target.checked ? picked.add(id) : picked.delete(id); tr.classList.toggle('sel-row', e.target.checked); bulk(); };
+$('#bulk').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.b, n = picked.size;
+  if (k === 'clear') { picked.clear(); return render(); }
+  if (k === 'delete') return confirmBox('Delete affiliates?', `${n} selected affiliate${n > 1 ? 's' : ''} will be removed. This can't be undone.`, 'Delete', () => {
+    for (let i = AFFILIATES.length - 1; i >= 0; i--) if (picked.has(AFFILIATES[i].id)) AFFILIATES.splice(i, 1);
+    picked.clear(); render(); toast(`${n} affiliate${n > 1 ? 's' : ''} deleted`);
+  });
+  AFFILIATES.forEach(a => { if (picked.has(a.id)) a.status = k; }); picked.clear(); render(); toast(`${n} affiliate${n > 1 ? 's' : ''} set to ${k}`);
+};
+
+/* add / edit */
+function form(a) {
+  const v = a || { email: '', pay: 'Bank', web: '', skype: '', tg: '', status: 'pending', moderator: MODERATORS[0], balance: 0 };
+  openModal(`<h3>${a ? 'Edit affiliate' : 'Add affiliate'}</h3>
+    <label class="fld"><span>Email</span><input name="email" type="email" required value="${esc(v.email)}" placeholder="name@example.com" /></label>
+    <div class="row2"><label class="fld"><span>Payment method</span>${selHTML('fPay', ['Bank', 'Payoneer', 'Crypto', 'N/A'], v.pay, 'Payment method')}</label>
+      <label class="fld"><span>Status</span>${selHTML('fSt', ['active', 'pending', 'inactive'].map(s => [s, s[0].toUpperCase() + s.slice(1)]), v.status, 'Status')}</label></div>
+    <label class="fld"><span>Website <em>(optional)</em></span><input name="web" type="url" value="${esc(v.web)}" placeholder="https://" /></label>
+    <div class="row2"><label class="fld"><span>Skype <em>(optional)</em></span><input name="skype" value="${esc(v.skype)}" /></label>
+      <label class="fld"><span>Telegram <em>(optional)</em></span><input name="tg" value="${esc(v.tg)}" placeholder="@username" /></label></div>
+    <label class="fld"><span>Moderator</span>${selHTML('fMod', MODERATORS, v.moderator, 'Moderator')}</label>
+    <p class="muted" id="fErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">${a ? 'Save changes' : 'Add affiliate'}</button></div>`, f => {
+    const email = f.email.value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#fErr').textContent = 'Enter a valid email address.'; f.email.focus(); return false; }
+    if (AFFILIATES.some(x => x.email === email && x !== a)) { $('#fErr').textContent = 'An affiliate with this email already exists.'; return false; }
+    const d = { email, pay: $('#fPay').value, status: $('#fSt').value, web: f.web.value.trim(), skype: f.skype.value.trim(), tg: f.tg.value.trim(), moderator: $('#fMod').value };
+    if (a) { Object.assign(a, d); toast('Affiliate updated'); }
+    else { AFFILIATES.unshift({ ...d, id: Math.max(...AFFILIATES.map(x => x.id)) + 1, created: new Date(), balance: 0, clicks: 0, conversions: 0 }); status = 'all'; page = 1; toast('Affiliate added'); }
+    render();
+  });
+}
+$('#rows').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = AFFILIATES.find(x => x.id === +b.closest('tr').dataset.id);
+  if (b.dataset.a === 'view') ROUTER.go(new URL('affiliate.html?id=' + a.id, location.href).href, true);
+  else if (b.dataset.a === 'edit') form(a);
+  else confirmBox('Delete affiliate?', `<b>${esc(a.email)}</b> and their links will be removed. This can't be undone.`, 'Delete', () => { AFFILIATES.splice(AFFILIATES.indexOf(a), 1); picked.delete(a.id); render(); toast('Affiliate deleted'); });
+};
+$('#addBtn').onclick = () => form(null);
+render();
+</script>
+</body>
+</html>

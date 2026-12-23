@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Conversions · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.ph-r .sel{width:170px}
+.pay-t{display:inline-flex;padding:3px;border-radius:999px;background:var(--line-2);gap:2px}
+.pay-t button{height:26px;padding:0 10px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pay-t button[aria-pressed=true][data-v=release]{background:var(--good);color:#fff}
+.pay-t button[aria-pressed=true][data-v=hold]{background:var(--warn);color:#fff}
+.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.foot .tot{margin-left:auto}
+@media (max-width:767px){ .ph-r .sel{width:auto;flex:1 1 45%} .foot .tot{margin-left:0} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Conversions</b></div><h1>Conversions</h1></div>
+    <div class="top-r"><button class="btn red pill" id="addBtn">Add conversion</button></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('conversions');</script>
+  <main class="wrap">
+    <section class="card panel" aria-label="Conversions">
+      <div class="ph"><div><h2>Conversion log</h2><small id="sub">—</small></div><div class="ph-r" id="filters"></div></div>
+      <div class="pb">
+        <div class="toolbar"><label class="search grow"><input id="q" type="search" placeholder="Search affiliate, campaign or coupon…" aria-label="Search conversions" /></label>
+          <div class="seg" id="paySeg" role="group" aria-label="Payment"></div></div>
+        <div class="tbl-w"><table class="tbl cards num">
+          <thead><tr><th>No</th><th class="r">Commission</th><th>Affiliate</th><th>Campaign</th><th>Coupon</th><th>Country</th><th>Date</th><th>Payment</th><th class="r">Action</th></tr></thead>
+          <tbody id="rows"></tbody></table></div>
+        <div class="foot"><span id="showing"></span><span class="tot good">Total commission <b id="sum">$0.00</b></span></div>
+        <div class="pager" style="padding-top:8px"><div class="pg" id="pg"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+$('#addBtn').insertAdjacentHTML('afterbegin', ICON.plus);
+$('.search').insertAdjacentHTML('afterbegin', ICON.search);
+const PER = 15;
+const affs = () => [...new Set(CONVERSIONS.map(c => c.affiliate))].sort();
+let aff = 'all', camp = 'all', pay = 'all', q = '', page = 1;
+function filters() {
+  $('#filters').innerHTML = selHTML('aff', [['all', 'All affiliates'], ...affs().map(a => [a, a])], aff, 'Affiliate') + selHTML('camp', [['all', 'All campaigns'], ...Object.keys(COUPONS).map(c => [c, c])], camp, 'Campaign');
+  $('#aff').onchange = e => { aff = e.target.value; page = 1; render(); };
+  $('#camp').onchange = e => { camp = e.target.value; page = 1; render(); };
+}
+$('#paySeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; pay = b.dataset.p; page = 1; render(); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim().toLowerCase(); page = 1; render(); }, 150); };
+const list = () => CONVERSIONS.filter(c => (aff === 'all' || c.affiliate === aff) && (camp === 'all' || c.campaign === camp) && (pay === 'all' || c.payment === pay) && (!q || (c.affiliate + ' ' + c.campaign + ' ' + c.coupon).toLowerCase().includes(q))).sort((a, b) => b.date - a.date);
+const money = v => '$' + (Math.round(v * 1000) / 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+
+function render() {
+  const n = p => CONVERSIONS.filter(c => p === 'all' || c.payment === p).length;
+  $('#paySeg').innerHTML = [['all', 'All'], ['release', 'Released'], ['hold', 'On hold']].map(([k, l]) => `<button data-p="${k}" aria-pressed="${k === pay}">${l}<i>${n(k)}</i></button>`).join('');
+  const L = list(), pages = Math.max(1, Math.ceil(L.length / PER)); page = Math.min(page, pages);
+  const s = L.slice((page - 1) * PER, page * PER);
+  $('#sub').textContent = `${CONVERSIONS.length} conversions · ${n('hold')} on hold`;
+  $('#rows').innerHTML = s.map((c, i) => `<tr data-id="${c.id}"><td class="no muted">${(page - 1) * PER + i + 1}</td>
+    <td class="r" data-label="Commission"><span class="money good">${money(c.commission)}</span></td>
+    <td data-label="Affiliate" class="wide"><a class="mail" href="${affUrl(c.affiliate)}">${esc(c.affiliate)}</a></td>
+    <td data-label="Campaign"><span class="chip ink">${esc(c.campaign)}</span></td>
+    <td data-label="Coupon"><span class="code">${esc(c.coupon)}</span></td>
+    <td data-label="Country"><span class="cc" title="${esc(COUNTRY[c.country] || c.country)}"><i>${c.country}</i></span></td>
+    <td data-label="Date"><span class="when">${ICON.cal}${fmtD(c.date)}</span><small class="faint" style="display:block;font-size:11px;margin-top:3px">${c.date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</small></td>
+    <td data-label="Payment"><span class="pay-t" role="group" aria-label="Payment status"><button data-v="release" aria-pressed="${c.payment === 'release'}">Release</button><button data-v="hold" aria-pressed="${c.payment === 'hold'}">Hold</button></span></td>
+    <td class="r act"><span class="acts"><button data-a="edit" title="Edit" aria-label="Edit conversion ${c.id}">${ICON.edit}</button><button class="del" data-a="del" title="Delete" aria-label="Delete conversion ${c.id}">${ICON.del}</button></span></td></tr>`).join('') ||
+    `<tr class="empty-row"><td colspan="9"><div class="empty"><b>No conversions</b>Nothing matches these filters.</div></td></tr>`;
+  $('#showing').textContent = L.length ? `Showing ${(page - 1) * PER + 1}–${(page - 1) * PER + s.length} of ${L.length}` : 'No results';
+  $('#sum').textContent = money(L.reduce((a, c) => a + c.commission, 0));
+  pager($('#pg'), page, pages, p => { page = p; render(); });
+}
+function form(c) {
+  const v = c || { commission: 9.74, affiliate: affs()[0], campaign: Object.keys(COUPONS)[0], coupon: '', country: 'US', payment: 'hold', date: new Date() };
+  const dl = new Date(v.date - v.date.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  openModal(`<h3>${c ? 'Edit conversion #' + c.id : 'Add conversion'}</h3>
+    <label class="fld"><span>Affiliate</span>${selHTML('fAff', AFFILIATES.map(a => a.email), v.affiliate, 'Affiliate')}</label>
+    <div class="row2"><label class="fld"><span>Campaign</span>${selHTML('fCamp', Object.keys(COUPONS), v.campaign, 'Campaign')}</label>
+      <label class="fld"><span>Coupon</span><input name="coupon" required value="${esc(v.coupon)}" list="cpl" /><datalist id="cpl"></datalist></label></div>
+    <div class="row2"><label class="fld"><span>Commission (USD)</span><input name="com" type="number" min="0" step="0.001" required value="${v.commission}" /></label>
+      <label class="fld"><span>Country</span>${selHTML('fCc', Object.keys(COUNTRY).map(k => [k, k + ' · ' + COUNTRY[k]]), v.country, 'Country')}</label></div>
+    <div class="row2"><label class="fld"><span>Date</span><input name="date" type="datetime-local" required value="${dl}" /></label>
+      <label class="fld"><span>Payment</span>${selHTML('fPay', [['hold', 'Hold'], ['release', 'Release']], v.payment, 'Payment')}</label></div>
+    <p id="fErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">${c ? 'Save changes' : 'Add conversion'}</button></div>`, f => {
+    if (!f.coupon.value.trim()) { $('#fErr').textContent = 'Coupon is required.'; return false; }
+    if (!(+f.com.value > 0)) { $('#fErr').textContent = 'Commission must be more than 0.'; return false; }
+    const d = { affiliate: $('#fAff').value, campaign: $('#fCamp').value, coupon: f.coupon.value.trim(), commission: +f.com.value, country: $('#fCc').value, payment: $('#fPay').value, date: new Date(f.date.value) };
+    if (c) { Object.assign(c, d); toast('Conversion updated'); } else { CONVERSIONS.unshift({ ...d, id: Math.max(...CONVERSIONS.map(x => x.id)) + 1 }); toast('Conversion added'); }
+    filters(); render();
+  }, true);
+  const sync = () => { $('#cpl').innerHTML = COUPONS[$('#fCamp').value].map(k => `<option value="${esc(k)}">`).join(''); }; $('#fCamp').onchange = sync; sync();
+}
+$('#rows').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = CONVERSIONS.find(x => x.id === +b.closest('tr').dataset.id);
+  if (b.dataset.v) { if (c.payment !== b.dataset.v) { c.payment = b.dataset.v; render(); toast(`Conversion #${c.id} → ${c.payment}`); } }
+  else if (b.dataset.a === 'edit') form(c);
+  else if (b.dataset.a === 'del') confirmBox('Delete conversion?', `${money(c.commission)} for <b>${esc(c.affiliate)}</b> will be removed from their balance.`, 'Delete', () => { CONVERSIONS.splice(CONVERSIONS.indexOf(c), 1); filters(); render(); toast('Conversion deleted'); });
+};
+$('#addBtn').onclick = () => form(null);
+filters(); render();
+</script>
+</body>
+</html>

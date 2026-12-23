@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Admins · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who .av{width:30px;height:30px;font-size:10.5px}
+.add{position:sticky;top:16px}
+.add .bd{padding-top:14px}
+.roles{display:grid;gap:8px;margin-top:6px}
+.roles div{display:flex;gap:10px;font-size:12px;color:var(--muted);font-weight:600;line-height:1.45}
+.roles b{color:var(--ink)}
+.roles .chip{flex:none;align-self:flex-start;margin-top:1px}
+.me-row td{background:var(--red-50)!important}
+@media (max-width:1180px){ .add{position:static} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Admins</b></div><h1>Admins</h1></div>
+    <div class="top-r"><span class="tot soft"><b id="cnt">0</b> members</span></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('admins');</script>
+  <main class="wrap">
+    <div class="grid">
+      <section class="c9 card panel" aria-label="Admins">
+        <div class="ph"><div><h2>Team access</h2><small id="sub">—</small></div>
+          <div class="ph-r"><div class="seg dark" id="roleSeg" role="group" aria-label="Role"></div></div></div>
+        <div class="pb"><div class="tbl-w"><table class="tbl cards num">
+          <thead><tr><th>ID</th><th>Email</th><th>Role</th><th>Status</th><th>Added</th><th class="r">Action</th></tr></thead>
+          <tbody id="rows"></tbody></table></div></div>
+      </section>
+      <aside class="c3" style="display:grid;gap:12px;align-content:start">
+        <form class="card add" id="addF" novalidate aria-label="Add authority">
+          <div class="hd"><h2>Add authority</h2></div>
+          <div class="bd">
+            <label class="fld"><span>Email</span><input name="email" type="email" required placeholder="name@example.com" autocomplete="off" /></label>
+            <label class="fld"><span>Role</span><div id="rW"></div></label><label class="fld"><span>Status</span><div id="sW"></div></label>
+            <p id="aErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px;margin-bottom:6px"></p>
+            <button class="btn red" style="width:100%">Add authority</button>
+          </div>
+        </form>
+        <section class="card" aria-label="Roles">
+          <div class="hd"><h2>Roles</h2></div>
+          <div class="bd roles"><div><span class="chip ink">Admin</span><span><b>Full access</b> — campaigns, payouts, notices and team.</span></div>
+            <div><span class="chip red">Moderator</span><span><b>Affiliates only</b> — approve, edit and view their assigned affiliates.</span></div></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script>
+const ROLES = [['admin', 'Admin'], ['moderator', 'Moderator']], STS = [['active', 'Active'], ['inactive', 'Inactive']];
+const RC = { admin: 'ink', moderator: 'red' }, SC = { active: 'green', inactive: 'gray' };
+$('#rW').outerHTML = selHTML('aRole', ROLES, 'moderator', 'Role');
+$('#sW').outerHTML = selHTML('aSt', STS, 'active', 'Status');
+let role = 'all';
+$('#roleSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.r; render(); };
+const valid = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+function render() {
+  const n = r => r === 'all' ? ADMINS.length : ADMINS.filter(a => a.role === r).length;
+  $('#roleSeg').innerHTML = [['all', 'All'], ...ROLES].map(([k, l]) => `<button data-r="${k}" aria-pressed="${k === role}">${l}<i>${n(k)}</i></button>`).join('');
+  $('#cnt').textContent = ADMINS.length;
+  $('#sub').textContent = `${n('admin')} admins · ${n('moderator')} moderators · ${ADMINS.filter(a => a.status === 'inactive').length} inactive`;
+  const L = ADMINS.filter(a => role === 'all' || a.role === role).sort((a, b) => a.id - b.id);
+  $('#rows').innerHTML = L.map((a, i) => `<tr data-id="${a.id}"><td data-label="ID"><span class="code">#${a.id}</span></td>
+    <td data-label="Email" class="wide"><div class="who"><span class="av" style="background:${avColor(a.email)}">${initials(a.email)}</span><span class="mail">${esc(a.email)}</span></div></td>
+    <td data-label="Role"><span class="chip ${RC[a.role]}">${a.role}</span></td>
+    <td data-label="Status"><span class="chip ${SC[a.status]}">${a.status}</span></td>
+    <td data-label="Added"><span class="when">${ICON.cal}${fmtD(a.added)}</span></td>
+    <td class="r act"><span class="acts"><button data-a="edit" title="Edit" aria-label="Edit ${esc(a.email)}">${ICON.edit}</button><button class="del" data-a="del" title="Remove" aria-label="Remove ${esc(a.email)}">${ICON.del}</button></span></td></tr>`).join('') ||
+    `<tr class="empty-row"><td colspan="6"><div class="empty"><b>No members</b>No one has this role yet.</div></td></tr>`;
+}
+$('#addF').onsubmit = e => {
+  e.preventDefault(); const f = e.target, email = f.email.value.trim().toLowerCase();
+  if (!valid(email)) { $('#aErr').textContent = 'Enter a valid email address.'; return f.email.focus(); }
+  if (ADMINS.some(a => a.email === email)) { $('#aErr').textContent = 'This email already has access.'; return f.email.focus(); }
+  ADMINS.push({ id: Math.max(...ADMINS.map(a => a.id)) + 1, email, role: $('#aRole').value, status: $('#aSt').value, added: new Date() });
+  $('#aErr').textContent = ''; f.reset(); render(); toast(`${email} added`);
+};
+$('#rows').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = ADMINS.find(x => x.id === +b.closest('tr').dataset.id);
+  if (b.dataset.a === 'edit') openModal(`<h3>Edit authority #${a.id}</h3>
+    <label class="fld"><span>Email</span><input name="email" type="email" required value="${esc(a.email)}" /></label>
+    <div class="row2"><label class="fld"><span>Role</span>${selHTML('eRole', ROLES, a.role, 'Role')}</label><label class="fld"><span>Status</span>${selHTML('eSt', STS, a.status, 'Status')}</label></div>
+    <p id="eErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">Save changes</button></div>`, f => {
+    const email = f.email.value.trim().toLowerCase();
+    if (!valid(email)) { $('#eErr').textContent = 'Enter a valid email address.'; return false; }
+    if (ADMINS.some(x => x.email === email && x !== a)) { $('#eErr').textContent = 'This email already has access.'; return false; }
+    if (a.role === 'admin' && $('#eRole').value !== 'admin' && ADMINS.filter(x => x.role === 'admin' && x.status === 'active').length <= 1) { $('#eErr').textContent = 'Keep at least one active admin.'; return false; }
+    Object.assign(a, { email, role: $('#eRole').value, status: $('#eSt').value }); render(); toast('Authority updated');
+  });
+  else confirmBox('Remove access?', `<b>${esc(a.email)}</b> will no longer be able to sign in to the admin panel.`, 'Remove', () => { ADMINS.splice(ADMINS.indexOf(a), 1); render(); toast('Access removed'); });
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Notice Board · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.sec-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.sec-h .n{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--ink);color:#fff;flex:none}
+.sec-h b{font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+.sec-h small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.sec-h .toggle{margin-left:auto;font-size:12px}
+.sec-b{padding:16px 20px 6px}
+.sec-b.off{opacity:.5;pointer-events:none}
+.ctr{float:right;font-weight:600;color:var(--faint);font-size:11px}
+.fld textarea{min-height:90px}
+/* preview */
+.pv{position:sticky;top:16px}
+.pv-h{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.pv-h .chip{margin-left:auto}
+.pv-b{padding:16px;display:grid;gap:12px;background:var(--bg);border-radius:0 0 var(--r) var(--r)}
+.nt{border-radius:10px;padding:14px 16px;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.nt::after{content:"";position:absolute;right:-50px;top:-80px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(227,25,45,.4),transparent 65%)}
+.nt small{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.1em;color:#FF8A95;text-transform:uppercase}
+.nt b{display:block;font-size:14.5px;font-weight:800;margin:4px 0 3px;position:relative;z-index:1}
+.nt p{font-size:12.5px;color:#C9CBD1;font-weight:500;line-height:1.5;position:relative;z-index:1;white-space:pre-line}
+.nt a{display:inline-flex;margin-top:10px;height:32px;align-items:center;padding:0 14px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;position:relative;z-index:1}
+.nt.info{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)} .nt.info p{color:var(--muted)} .nt.info::after{display:none}
+.nt.warn{background:var(--red-50);color:var(--ink);box-shadow:inset 0 0 0 1px var(--red-100)} .nt.warn p{color:#5C3A3E} .nt.warn::after{display:none}
+.pop{background:#fff;border-radius:10px;padding:16px;box-shadow:0 18px 40px -20px rgba(0,0,0,.4);text-align:center}
+.pop i{width:40px;height:40px;border-radius:50%;background:var(--red-50);color:var(--red);display:grid;place-items:center;margin:0 auto 8px;font-style:normal;font-weight:800}
+.pop b{display:block;font-size:14px;font-weight:800}
+.pop p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px;white-space:pre-line}
+.pop span{display:block;margin-top:12px;height:34px;line-height:34px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;font-weight:800}
+.pay{border-radius:10px;padding:12px 14px;background:var(--good-50);border:1px solid #BFE8CF;color:#0F5A2B}
+.pay b{display:block;font-size:13px;font-weight:800}
+.pay p{font-size:12px;font-weight:600;margin-top:2px;white-space:pre-line}
+.lbl{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;margin-bottom:-6px}
+.hidden-all{display:grid;place-items:center;padding:30px 10px;color:var(--muted);font-weight:700;font-size:12.5px;text-align:center}
+.save-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.save-bar small{font-size:12px;color:var(--muted);font-weight:600}
+.save-bar .sp{margin-left:auto;display:flex;gap:8px}
+.dirty{display:none;color:var(--red)!important;font-weight:800!important}
+.is-dirty .dirty{display:inline}
+@media (max-width:1180px){ .pv{position:static} }
+@media (max-width:767px){ .sec-h,.sec-b{padding-left:16px;padding-right:16px} .save-bar .sp{margin-left:0;width:100%} .save-bar .sp .btn{flex:1} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Notice Board</b></div><h1>Notice board</h1></div>
+    <div class="top-r"><label class="toggle"><input type="checkbox" id="shown" /> <span id="shownL">Shown to affiliates</span></label></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('notice');</script>
+  <main class="wrap">
+    <form id="nf" class="grid" novalidate>
+      <div class="c7" style="display:grid;gap:12px;align-content:start">
+        <section class="card" aria-label="Main message">
+          <div class="sec-h"><span class="n">1</span><div><b>Main message</b><small>Banner at the top of the affiliate dashboard</small></div></div>
+          <div class="sec-b">
+            <div class="row2"><label class="fld"><span>Style</span><div id="mTypeW"></div></label><label class="fld"><span>Title</span><input name="mTitle" maxlength="80" /></label></div>
+            <label class="fld"><span>Message <em class="ctr" data-c="mText">0/400</em></span><textarea name="mText" maxlength="400"></textarea></label>
+            <div class="row2"><label class="fld"><span>Button text <em>(optional)</em></span><input name="mBtn" maxlength="30" /></label><label class="fld"><span>Button link <em>(optional)</em></span><input name="mLink" type="url" placeholder="https://" /></label></div>
+          </div>
+        </section>
+        <section class="card" aria-label="Popup">
+          <div class="sec-h"><span class="n">2</span><div><b>Popup</b><small>Shown once per login</small></div><label class="toggle"><input type="checkbox" name="pOn" /> On</label></div>
+          <div class="sec-b" data-dep="pOn">
+            <label class="fld"><span>Title</span><input name="pTitle" maxlength="80" /></label>
+            <label class="fld"><span>Message <em class="ctr" data-c="pText">0/300</em></span><textarea name="pText" maxlength="300"></textarea></label>
+          </div>
+        </section>
+        <section class="card" aria-label="Payment notice">
+          <div class="sec-h"><span class="n">3</span><div><b>Payment notice</b><small>Green box on Clicks &amp; Billing pages</small></div><label class="toggle"><input type="checkbox" name="yOn" /> On</label></div>
+          <div class="sec-b" data-dep="yOn">
+            <label class="fld"><span>Title</span><input name="yTitle" maxlength="80" /></label>
+            <label class="fld"><span>Message <em class="ctr" data-c="yText">0/300</em></span><textarea name="yText" maxlength="300"></textarea></label>
+          </div>
+        </section>
+        <section class="card save-bar" id="saveBar"><small>Last saved <b id="saved" style="color:var(--ink)">—</b> <span class="dirty">· unsaved changes</span></small>
+          <div class="sp"><button type="button" class="btn ghost" id="undo">Undo changes</button><button class="btn red" id="save">Save &amp; publish</button></div></section>
+      </div>
+      <aside class="c5" aria-label="Live preview"><div class="card pv"><div class="pv-h">Live preview<span class="chip green" id="pvState">Live</span></div><div class="pv-b" id="pv"></div></div></aside>
+    </form>
+  </main>
+</div>
+<script>
+const KEY = 'vip_admin_notice';
+const DEF = {
+  shown: true, mType: 'dark', mTitle: 'Payouts are processed every Monday', mText: 'Earnings from last week are released on Monday. Make sure your payout method is set in Profile.', mBtn: 'Update payout method', mLink: 'https://vipaccess.tv/profile',
+  pOn: false, pTitle: 'New: Premier League campaign', pText: 'EPL SIGNUP is now HOT — promote it for the best conversion rates this season.',
+  yOn: true, yTitle: 'Payment released', yText: 'Your last payout was sent successfully. It can take 1–3 business days to arrive.',
+};
+$('#mTypeW').outerHTML = selHTML('mType', [['dark', 'Dark (default)'], ['info', 'Info (white)'], ['warn', 'Important (red)']], 'dark', 'Style');
+let saved = JSON.parse(localStorage.getItem(KEY) || 'null') || { ...DEF, at: null };
+const f = $('#nf');
+function fill(d) {
+  Object.keys(DEF).forEach(k => { if (k === 'shown') $('#shown').checked = d.shown; else if (k === 'mType') $('#mType').value = d.mType; else if (f[k].type === 'checkbox') f[k].checked = d[k]; else f[k].value = d[k] || ''; });
+  $('#saved').textContent = d.at ? ago(new Date(d.at)) + ' · ' + fmtDT(new Date(d.at)) : 'never (defaults)';
+}
+function read() {
+  const d = {}; Object.keys(DEF).forEach(k => d[k] = k === 'shown' ? $('#shown').checked : k === 'mType' ? $('#mType').value : f[k].type === 'checkbox' ? f[k].checked : f[k].value.trim()); return d;
+}
+const H = s => esc(s);
+function preview() {
+  const d = read();
+  $$('.sec-b[data-dep]').forEach(s => s.classList.toggle('off', !d[s.dataset.dep]));
+  $$('.ctr').forEach(c => { const el = f[c.dataset.c]; c.textContent = `${el.value.length}/${el.maxLength}`; });
+  $('#shownL').textContent = d.shown ? 'Shown to affiliates' : 'Hidden from affiliates';
+  $('#pvState').className = 'chip ' + (d.shown ? 'green' : 'gray'); $('#pvState').textContent = d.shown ? 'Live' : 'Hidden';
+  $('#pv').innerHTML = !d.shown ? '<div class="hidden-all">Notices are hidden.<br>Turn on “Shown to affiliates” to publish them.</div>' :
+    `<div class="lbl">Dashboard banner</div><div class="nt ${d.mType}"><small>● Notice</small><b>${H(d.mTitle) || 'Untitled'}</b><p>${H(d.mText)}</p>${d.mBtn ? `<a href="${H(d.mLink) || '#'}" target="_blank" rel="noopener">${H(d.mBtn)} →</a>` : ''}</div>
+     ${d.pOn ? `<div class="lbl">Popup</div><div class="pop"><i>!</i><b>${H(d.pTitle) || 'Untitled'}</b><p>${H(d.pText)}</p><span>Got it</span></div>` : ''}
+     ${d.yOn ? `<div class="lbl">Payment notice</div><div class="pay"><b>✓ ${H(d.yTitle) || 'Untitled'}</b><p>${H(d.yText)}</p></div>` : ''}`;
+  const { at, ...s } = saved; $('#saveBar').classList.toggle('is-dirty', JSON.stringify(s) !== JSON.stringify(d));
+}
+f.addEventListener('input', preview); f.addEventListener('change', preview); $('#shown').onchange = preview;
+$('#undo').onclick = () => { fill(saved); preview(); toast('Changes discarded'); };
+f.onsubmit = e => {
+  e.preventDefault(); const d = read();
+  if (d.mLink && !/^https?:\/\//.test(d.mLink)) { f.mLink.focus(); return toast('Button link must start with http(s)://'); }
+  if (d.mBtn && !d.mLink) { f.mLink.focus(); return toast('Add a link for the button'); }
+  saved = { ...d, at: Date.now() }; localStorage.setItem(KEY, JSON.stringify(saved)); fill(saved); preview(); toast('Notice saved & published');
+};
+fill(saved); preview();
+setInterval(() => { if (saved.at) $('#saved').textContent = ago(new Date(saved.at)) + ' · ' + fmtDT(new Date(saved.at)); }, 30000);
+</script>
+</body>
+</html>

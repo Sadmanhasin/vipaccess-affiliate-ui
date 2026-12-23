@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Marketing Pages · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.thumb{width:120px;aspect-ratio:16/9;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.thumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 14px,rgba(255,255,255,.05) 14px 15px)}
+.thumb span{position:relative}
+.route{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:600;padding:4px 9px;border-radius:5px;background:var(--line-2);border:1px solid var(--line);color:var(--ink)}
+.route button{color:var(--muted);display:grid;place-items:center}
+.route button:hover{color:var(--red)}
+.pname b{display:block;font-size:13px}
+.pname small{font-size:11.5px;color:var(--muted);font-weight:600}
+.prev{aspect-ratio:16/9;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;background-size:cover;background-position:center}
+@media (max-width:767px){ .thumb{width:100%} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Marketing Pages</b></div><h1>Marketing pages</h1></div>
+    <div class="top-r"><button class="btn red pill" id="addBtn">Add page</button></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('marketing');</script>
+  <main class="wrap">
+    <section class="card panel" aria-label="Marketing pages">
+      <div class="ph"><div><h2>Landing pages</h2><small id="sub">—</small></div>
+        <div class="ph-r"><label class="search" style="background:rgba(255,255,255,.08);color:#fff;width:260px"><input id="q" type="search" placeholder="Search name or route…" aria-label="Search pages" style="color:#fff" /></label></div></div>
+      <div class="pb">
+        <div class="tbl-w"><table class="tbl cards num">
+          <thead><tr><th>No</th><th>ID</th><th>Name</th><th>Route</th><th>Image</th><th class="r">Action</th></tr></thead>
+          <tbody id="rows"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+$('#addBtn').insertAdjacentHTML('afterbegin', ICON.plus);
+$('.search').insertAdjacentHTML('afterbegin', ICON.search);
+
+/* SAMPLE — replace with your API */
+const PAGES = [
+  { id: 2, name: 'UFC/MMA', route: '/auth/ufc', img: '', bg: '#1A1A1A', updated: new Date(Date.now() - 12 * 864e5) },
+  { id: 3, name: 'NFL', route: '/auth/nfl-hello', img: '', bg: '#14213D', updated: new Date(Date.now() - 30 * 864e5) },
+];
+const SITE = 'https://vipaccess.tv';
+let q = '';
+const thumb = p => `<div class="thumb" style="${p.img ? `background-image:url('${esc(p.img)}')` : `background:linear-gradient(135deg,${p.bg},#121317)`}"><span>${p.img ? '' : esc(p.name)}</span></div>`;
+function render() {
+  const L = PAGES.filter(p => !q || (p.name + ' ' + p.route).toLowerCase().includes(q));
+  $('#sub').textContent = `${PAGES.length} page${PAGES.length === 1 ? '' : 's'} · affiliates can share these routes with their coupon`;
+  $('#rows').innerHTML = L.map((p, i) => `<tr data-id="${p.id}"><td class="no muted">${i + 1}</td><td data-label="ID"><span class="code">#${pad2(p.id)}</span></td>
+    <td data-label="Name" class="pname"><b>${esc(p.name)}</b><small>Updated ${ago(p.updated)}</small></td>
+    <td data-label="Route" class="wide"><span class="route">${esc(p.route)}<button data-a="copy" title="Copy full URL" aria-label="Copy URL"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></span></td>
+    <td data-label="Image" class="wide">${thumb(p)}</td>
+    <td class="r act"><span class="acts"><button data-a="open" title="Open page" aria-label="Open ${esc(p.name)}">${ICON.eye}</button><button data-a="edit" title="Edit" aria-label="Edit ${esc(p.name)}">${ICON.edit}</button><button class="del" data-a="del" title="Delete" aria-label="Delete ${esc(p.name)}">${ICON.del}</button></span></td></tr>`).join('') ||
+    `<tr class="empty-row"><td colspan="6"><div class="empty"><b>No marketing pages</b>${q ? 'Nothing matches your search.' : 'Add your first landing page.'}</div></td></tr>`;
+}
+$('#q').oninput = e => { q = e.target.value.trim().toLowerCase(); render(); };
+
+function form(p) {
+  const v = p || { name: '', route: '/auth/', img: '', bg: '#1E2A4A' };
+  openModal(`<h3>${p ? 'Edit page #' + pad2(p.id) : 'Add marketing page'}</h3>
+    <div class="prev" id="pv"></div>
+    <label class="fld"><span>Name</span><input name="name" required value="${esc(v.name)}" placeholder="e.g. NBA" /></label>
+    <label class="fld"><span>Route</span><input name="route" required value="${esc(v.route)}" placeholder="/auth/nba" /><small>Starts with “/”. Full URL: <b id="full"></b></small></label>
+    <label class="fld"><span>Image URL <em>(optional)</em></span><input name="img" type="url" value="${esc(v.img)}" placeholder="https://…/banner.jpg" /><small>16:9 banner, at least 1200×675.</small></label>
+    <p id="fErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">${p ? 'Save changes' : 'Add page'}</button></div>`, f => {
+    const route = f.route.value.trim();
+    if (!f.name.value.trim()) { $('#fErr').textContent = 'Name is required.'; return false; }
+    if (!/^\/[\w\-/]+$/.test(route)) { $('#fErr').textContent = 'Route must start with “/” and use letters, numbers, - or /.'; return false; }
+    if (PAGES.some(x => x.route === route && x !== p)) { $('#fErr').textContent = 'Another page already uses this route.'; return false; }
+    const d = { name: f.name.value.trim(), route, img: f.img.value.trim(), updated: new Date() };
+    if (p) { Object.assign(p, d); toast('Page updated'); } else { PAGES.push({ ...d, bg: v.bg, id: Math.max(0, ...PAGES.map(x => x.id)) + 1 }); toast('Page added'); }
+    render();
+  });
+  const f = $('#mdForm'), upd = () => { $('#full').textContent = SITE + f.route.value.trim(); const im = f.img.value.trim(); $('#pv').style.background = im ? `center/cover url('${im.replace(/'/g, '')}')` : `linear-gradient(135deg,${v.bg},#121317)`; $('#pv').textContent = im ? '' : (f.name.value || 'Preview'); };
+  f.oninput = upd; upd();
+}
+$('#rows').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const p = PAGES.find(x => x.id === +b.closest('tr').dataset.id), a = b.dataset.a;
+  if (a === 'copy') navigator.clipboard.writeText(SITE + p.route).then(() => toast('URL copied'), () => toast(SITE + p.route));
+  else if (a === 'open') open(SITE + p.route, '_blank', 'noopener');
+  else if (a === 'edit') form(p);
+  else confirmBox('Delete page?', `<b>${esc(p.name)}</b> (${esc(p.route)}) will stop working for affiliates who shared it.`, 'Delete', () => { PAGES.splice(PAGES.indexOf(p), 1); render(); toast('Page deleted'); });
+};
+$('#addBtn').onclick = () => form(null);
+render();
+</script>
+</body>
+</html>

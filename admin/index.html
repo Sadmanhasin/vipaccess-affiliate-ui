@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Dashboard · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.live{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(22,163,74,.5);animation:pl 1.8s infinite}
+.live b{color:var(--ink)}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.top-r .sel{width:150px}
+.top-r .sel select{height:40px;border-radius:999px;background:var(--ink);color:#fff;border-color:var(--ink)}
+.top-r .sel > svg{color:#fff}
+
+/* daily performance */
+.day{overflow:hidden;display:flex;flex-direction:column}
+.day-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.day-h b{font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+.day-h small{font-size:12px;color:var(--muted);font-weight:600}
+.day-h .tag{margin-left:auto}
+.day.today .day-h{background:var(--red-50);border-bottom-color:var(--red-100)}
+.day.today .day-h b{color:var(--red-600)}
+.dm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.dm > div{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+.dm > div:nth-child(odd){border-right:1px solid var(--line-2)}
+.dm > div:nth-last-child(-n+2){border-bottom:0}
+.dm .ic{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--line-2);color:var(--ink);flex:none}
+.day.today .dm .ic{background:var(--red-50);color:var(--red)}
+.dm small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.dm b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.25}
+.dm .delta{margin-top:3px}
+
+/* period comparison */
+.cmp{display:grid;gap:14px}
+.cmp-r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.cmp-r > span{font-size:12.5px;font-weight:800}
+.bars{display:grid;gap:4px}
+.bars div{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.bars i{display:block;height:8px;border-radius:6px;background:var(--red);min-width:3px}
+.bars div + div i{background:#D9D6D0}
+.bars em{font-style:normal;white-space:nowrap}
+.cmp-key{display:flex;gap:16px;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.cmp-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red);margin-right:6px;vertical-align:-1px}
+.cmp-key span + span i{background:#D9D6D0}
+
+/* top performers */
+.tp{list-style:none;display:grid;gap:2px;margin-top:12px}
+.tp li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.tp li:last-child{border-bottom:0}
+.rk{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--line-2);color:var(--muted)}
+.tp li:nth-child(1) .rk{background:var(--red);color:#fff}
+.tp li:nth-child(2) .rk{background:var(--ink);color:#fff}
+.tp li:nth-child(3) .rk{background:var(--red-100);color:var(--red-600)}
+.tp .nm{font-weight:800;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp .v{font-weight:800;font-size:14px;text-align:right}
+.tp .m{grid-column:2 / 4;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.cbar{flex:1;height:5px;border-radius:6px;background:var(--line-2);overflow:hidden;min-width:30px}
+.cbar i{display:block;height:100%;background:var(--red);border-radius:6px}
+
+/* trend */
+.tr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px 0}
+.tr-sum{display:flex;align-items:baseline;gap:10px;padding:14px 20px 0}
+.tr-sum b{font-size:28px;font-weight:800;letter-spacing:-1px}
+.tr-sum small{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* recent conversions + approvals */
+.rc{list-style:none;max-height:520px;overflow-y:auto;scrollbar-width:thin;margin:0 -6px;padding:0 6px}
+.rc li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.rc li:last-child{border-bottom:0}
+.rc .av{grid-row:span 2}
+.rc .tags{display:flex;gap:5px;flex-wrap:wrap}
+.rc .amt{text-align:right;font-weight:800;color:var(--good);font-size:14px}
+.rc .t{grid-column:3;text-align:right;font-size:11.5px;color:var(--muted);font-weight:600}
+.ap{list-style:none}
+.ap li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.ap li:last-child{border-bottom:0}
+.ap .t{min-width:0;flex:1}
+.ap .t b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap .t small{font-size:11.5px;color:var(--muted);font-weight:600}
+.ap .btns{display:flex;gap:6px}
+.ap .ok{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--good-50);color:var(--good)}
+.ap .ok:hover{background:var(--good);color:#fff}
+.ap .no{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--red-50);color:var(--red)}
+.ap .no:hover{background:var(--red);color:#fff}
+
+/* geo table */
+.gt th button{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;display:inline-flex;align-items:center;gap:4px}
+.gt th button[aria-sort]::after{content:"↓";color:var(--red)}
+.gt td,.gt th{padding:9px 10px}
+.cr0{color:var(--faint)}
+.cr1{color:var(--good)}
+
+@media (max-width:1180px){ .top-r .live{display:none} }
+@media (max-width:767px){
+  .top-r .sel{width:118px}
+  .top-r .sel select{height:36px;font-size:12px}
+  .dm b{font-size:17px}
+  .dm .vs{display:none!important}
+  .dm > div{padding:12px;gap:10px}
+  .dm .ic{width:32px;height:32px}
+  .cmp-r{grid-template-columns:1fr auto}
+  .cmp-r .bars{grid-column:1 / -1;grid-row:2}
+  .tr-h{padding:14px 16px 0}
+  .tr-sum{padding:12px 16px 0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Overview</b></div><h1>Dashboard overview</h1></div>
+    <div class="top-r">
+      <span class="live num" title="Data refreshes automatically"><i></i>Updated <b id="upd">just now</b> · next <b id="cd">2:00</b></span>
+      <div class="sel"><select id="period" aria-label="Period"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 days</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('dashboard');</script>
+
+  <main class="wrap">
+    <div class="sec-t">Key metrics</div>
+    <section class="kpis num" id="kpis" aria-label="Key metrics"></section>
+
+    <div class="sec-t">Daily performance</div>
+    <div class="grid">
+      <section class="c6 card day today" aria-label="Today's performance" id="dToday"></section>
+      <section class="c6 card day" aria-label="Yesterday's performance" id="dYest"></section>
+    </div>
+
+    <div class="sec-t">Performance insights</div>
+    <div class="grid">
+      <section class="c7 card" aria-label="Period comparison">
+        <div class="hd"><h2>Period comparison</h2><div class="r"><span class="chip gray" id="cmpLbl">Today vs yesterday</span></div></div>
+        <div class="bd"><div class="cmp num" id="cmp"></div><div class="cmp-key"><span><i></i><b id="kCur">Today</b></span><span><i></i><b id="kPrev">Yesterday</b></span></div></div>
+      </section>
+      <section class="c5 card" aria-label="Top performers">
+        <div class="hd"><h2>Top performers</h2><p>Top 5 by conversions, last 30 days</p></div>
+        <div class="bd" style="padding-top:12px">
+          <div class="seg" id="tpSeg" role="group" aria-label="Rank by"><button aria-pressed="true" data-k="aff">Affiliates</button><button aria-pressed="false" data-k="link">Links</button><button aria-pressed="false" data-k="ctry">Countries</button></div>
+          <ol class="tp num" id="tp"></ol>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Performance trends">
+      <div class="tr-h">
+        <div class="hd" style="padding:0"><h2>Performance trends</h2></div>
+        <div class="seg" id="trMetric" role="group" aria-label="Metric"></div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <div class="seg" id="trRange" role="group" aria-label="Range"><button aria-pressed="true" data-r="daily">Daily</button><button aria-pressed="false" data-r="weekly">Weekly</button><button aria-pressed="false" data-r="monthly">Monthly</button></div>
+          <button class="btn ghost sm pill" id="csv" title="Download CSV">CSV <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        </div>
+      </div>
+      <div class="tr-sum num"><b id="trTot">—</b><small id="trLbl">—</small></div>
+      <div id="trend" style="padding:0 10px 10px"></div>
+    </section>
+
+    <div class="sec-t">Traffic analytics</div>
+    <div class="grid">
+      <section class="c5 card" aria-label="Traffic distribution">
+        <div class="hd"><h2>Traffic distribution</h2><div class="r"><div class="seg" id="trafSeg" role="group" aria-label="Group by"><button aria-pressed="true" data-k="dev">Devices</button><button aria-pressed="false" data-k="os">Operating systems</button></div></div></div>
+        <div class="bd" id="aud"></div>
+      </section>
+      <section class="c7 card" aria-label="Performance breakdown">
+        <div class="hd"><h2>Performance breakdown</h2><p id="pbSub">Clicks, conversions &amp; conversion rate by device</p></div>
+        <div class="bd" style="padding-top:8px"><div class="tbl-w"><table class="tbl num"><thead><tr><th id="pbH">Device</th><th class="r">Clicks</th><th class="r">Conv.</th><th class="r">CR %</th><th>Share</th></tr></thead><tbody id="pb"></tbody></table></div>
+          <p class="muted" style="font-size:12px;font-weight:600;margin-top:10px">Top: <b id="pbTop" style="color:var(--ink)"></b></p></div>
+      </section>
+    </div>
+
+    <div class="sec-t">Recent activity</div>
+    <div class="grid">
+      <section class="c7 card" aria-label="Recent conversions">
+        <div class="hd"><h2>Recent conversions</h2><p>Last 10 conversions</p><div class="r"><a href="conversions.html" class="link">All →</a></div></div>
+        <div class="bd" style="padding-top:6px"><ul class="rc num" id="rc"></ul></div>
+      </section>
+      <section class="c5 card" aria-label="Pending approvals">
+        <div class="hd"><h2>Pending approvals</h2><p id="apSub">New affiliates waiting for review</p><div class="r"><a href="affiliates.html?status=pending" class="link">All →</a></div></div>
+        <div class="bd" style="padding-top:6px"><ul class="ap" id="ap"></ul></div>
+      </section>
+    </div>
+
+    <div class="sec-t">Geographic distribution</div>
+    <section class="card" aria-label="Geographic distribution">
+      <div class="hd"><h2>Performance by country</h2><p>Today · clicks, conversions &amp; conversion rate</p></div>
+      <div class="bd geo">
+        <div><div id="map"></div><div class="legend-scale num"><span>1</span><i></i><span id="mapMax">—</span><span>clicks</span></div></div>
+        <div class="tbl-w"><table class="tbl gt num"><thead><tr><th>#</th><th>Country</th><th class="r"><button data-s="clicks" aria-sort="descending">Clicks</button></th><th class="r"><button data-s="conv">Conv.</button></th><th class="r">CR %</th></tr></thead><tbody id="gt"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.54.0/dist/apexcharts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script>
+
+/* ---------- SAMPLE totals per period (replace with API) ---------- */
+const P = {
+  today:     { clicks: 964,   conv: 1,  revenue: 14.99,  comm: 9.74,   label: 'Today',       prevLabel: 'Yesterday' },
+  yesterday: { clicks: 2344,  conv: 4,  revenue: 69.95,  comm: 45.47,  label: 'Yesterday',   prevLabel: 'Day before' },
+  daybefore: { clicks: 5358,  conv: 6,  revenue: 104.9,  comm: 68.2 },
+  '7d':      { clicks: 36145, conv: 22, revenue: 398.6,  comm: 259.1,  label: 'Last 7 days', prevLabel: 'Previous 7 days' },
+  prev7d:    { clicks: 29510, conv: 19, revenue: 344.2,  comm: 223.7 },
+};
+const PREV = { today: 'yesterday', yesterday: 'daybefore', '7d': 'prev7d' };
+const SPK = { clicks: TREND_DAYS, conv: [3, 2, 5, 6, 6, 4, 1], revenue: [44.9, 29.9, 74.9, 104.9, 89.9, 69.95, 14.99], comm: [29.2, 19.5, 48.7, 68.2, 58.4, 45.47, 9.74] };
+const TOTAL_AFF = AFFILIATES.length, ACTIVE_AFF = AFFILIATES.filter(a => a.status === 'active').length;
+const cr = (c, k) => k ? c / k * 100 : 0;
+const IC = {
+  clicks: '<path d="m9 9 5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/>',
+  conv: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  cr: '<path d="M4 20 20 4M7 7h.01M17 17h.01"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  rev: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  aff: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  avg: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  profit: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  comm: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+};
+const ic = (k, cls = '') => `<span class="kpi-ic ${cls}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${IC[k]}</svg></span>`;
+
+let period = 'today';
+function kpis() {
+  const c = P[period], p = P[PREV[period]];
+  const profit = x => x.revenue - x.comm;
+  const tiles = [
+    ['Clicks', fmt(c.clicks), delta(c.clicks, p.clicks), ic('clicks', 'red'), spark(SPK.clicks)],
+    ['Conversions', fmt(c.conv), delta(c.conv, p.conv), ic('conv', 'red'), spark(SPK.conv, '#121317')],
+    ['Conversion rate', cr(c.conv, c.clicks).toFixed(2) + '%', delta(cr(c.conv, c.clicks), cr(p.conv, p.clicks)), ic('cr'), ''],
+    ['Total revenue', usd(c.revenue), delta(c.revenue, p.revenue), ic('rev'), spark(SPK.revenue)],
+    ['Total affiliates', fmt(TOTAL_AFF), `<small><b style="color:var(--good)">${ACTIVE_AFF}</b> active · ${TOTAL_AFF - ACTIVE_AFF} other</small>`, ic('aff'), '', 'dark'],
+    ['Avg commission', c.conv ? usd(c.comm / c.conv) : '—', '<small>per conversion</small>', ic('avg'), ''],
+    ['Platform profit', usd(profit(c)), delta(profit(c), profit(p)), ic('profit'), ''],
+    ['Total commission', usd(c.comm), delta(c.comm, p.comm), ic('comm'), spark(SPK.comm, '#121317')],
+  ];
+  $('#kpis').innerHTML = tiles.map(([l, v, f, i, s, cls]) => `<div class="card kpi ${cls || ''}"><div class="kpi-l">${l}${i}</div><div class="kpi-v">${v}</div><div class="kpi-f">${f}${s}</div></div>`).join('');
+}
+
+/* ---------- Daily performance ---------- */
+function day(el, x, prev, title, date, today) {
+  const rows = [['Clicks', fmt(x.clicks), 'clicks', delta(x.clicks, prev.clicks)], ['Conversions', fmt(x.conv), 'conv', delta(x.conv, prev.conv)],
+    ['Conversion rate', cr(x.conv, x.clicks).toFixed(2) + '%', 'cr', delta(cr(x.conv, x.clicks), cr(prev.conv, prev.clicks))], ['Commission', usd(x.comm), 'comm', delta(x.comm, prev.comm)]];
+  $(el).innerHTML = `<div class="day-h"><div><b>${title}</b><small> · ${fmtD(date)}</small></div>${today ? '<span class="tag chip solid-red">● Live</span>' : '<span class="tag chip gray">Final</span>'}</div>
+    <div class="dm num">${rows.map(r => `<div><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${IC[r[2]]}</svg></span><div><small>${r[0]}</small><b>${r[1]}</b>${r[3]}<small class="vs" style="display:inline;font-weight:600"> vs ${today ? 'yesterday' : 'day before'}</small></div></div>`).join('')}</div>`;
+}
+day('#dToday', P.today, P.yesterday, "Today's performance", sod(0), true);
+day('#dYest', P.yesterday, P.daybefore, "Yesterday's performance", sod(1), false);
+
+/* ---------- Period comparison ---------- */
+function compare() {
+  const c = P[period], p = P[PREV[period]];
+  $('#cmpLbl').textContent = `${c.label} vs ${c.prevLabel.toLowerCase()}`; $('#kCur').textContent = c.label; $('#kPrev').textContent = c.prevLabel;
+  const rows = [['Clicks', c.clicks, p.clicks, fmt], ['Conversions', c.conv, p.conv, fmt], ['Commission', c.comm, p.comm, usd], ['Conversion rate', cr(c.conv, c.clicks), cr(p.conv, p.clicks), v => v.toFixed(2) + '%']];
+  $('#cmp').innerHTML = rows.map(([l, a, b, f]) => { const mx = Math.max(a, b) || 1; return `<div class="cmp-r"><span>${l}</span>
+    <div class="bars"><div><i style="width:${a / mx * 100}%"></i><em>${f(a)}</em></div><div><i style="width:${b / mx * 100}%"></i><em>${f(b)}</em></div></div>${delta(a, b)}</div>`; }).join('');
+}
+
+/* ---------- Top performers ---------- */
+const TOP = {
+  aff: AFFILIATES.slice(0, 40).map(a => [a.email, Math.round(a.conversions / 4), a.clicks]).sort((a, b) => b[1] - a[1]).slice(0, 5),
+  link: Object.entries(COUPONS).flatMap(([c, cs]) => cs.map((k, i) => [k + ' · ' + c, [12, 9, 7, 5, 4, 3, 2][(k.length + i) % 7], 300 + k.length * 41])).sort((a, b) => b[1] - a[1]).slice(0, 5),
+  ctry: [['US · United States', 14, 6120], ['CA · Canada', 3, 820], ['GB · United Kingdom', 2, 640], ['NL · Netherlands', 1, 1930], ['JP · Japan', 1, 210]],
+};
+function topPerf(k) {
+  const rows = TOP[k], mx = rows[0][1] || 1;
+  $('#tp').innerHTML = rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(r[0])}</span><span class="v">${r[1]}<small class="muted" style="font-weight:600;font-size:11px"> conv.</small></span>
+    <span class="m"><span class="cbar"><i style="width:${r[1] / mx * 100}%"></i></span>${fmt(r[2])} clicks · CR ${(r[1] / r[2] * 100).toFixed(2)}%</span></li>`).join('');
+}
+$('#tpSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tpSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); topPerf(b.dataset.k); };
+topPerf('aff');
+
+/* ---------- Trends (one metric at a time, one axis) ---------- */
+const r7 = rng(77);
+const SERIES = {
+  daily: { labels: TREND_DAYS.map((_, i) => sod(6 - i)), clicks: TREND_DAYS, conv: SPK.conv, comm: SPK.comm },
+  weekly: { labels: Array.from({ length: 8 }, (_, i) => sod((7 - i) * 7)), clicks: [18420, 22310, 19870, 25640, 31200, 28750, 29510, 36145], conv: [12, 15, 13, 17, 21, 18, 19, 22], comm: [141.2, 176.5, 150.1, 199.8, 247.3, 210.4, 223.7, 259.1] },
+  monthly: { labels: Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); return d; }), clicks: [61230, 74810, 69420, 88150, 101300, 112640], conv: [41, 52, 47, 63, 71, 79], comm: [489.2, 611.7, 558.3, 744.6, 836.2, 917.8] },
+};
+const METRICS = [['clicks', 'Clicks'], ['conv', 'Conversions'], ['comm', 'Commission'], ['cr', 'Conversion rate'], ['epc', 'EPC']];
+let metric = 'clicks', range = 'daily', chart;
+$('#trMetric').innerHTML = METRICS.map(([k, l]) => `<button aria-pressed="${k === metric}" data-m="${k}">${l}</button>`).join('');
+function values() {
+  const s = SERIES[range];
+  return metric === 'cr' ? s.clicks.map((c, i) => +(s.conv[i] / c * 100).toFixed(3)) : metric === 'epc' ? s.clicks.map((c, i) => +(s.comm[i] / c).toFixed(4)) : s[metric];
+}
+const fmtM = v => metric === 'comm' ? usd(v) : metric === 'cr' ? v.toFixed(2) + '%' : metric === 'epc' ? '$' + v.toFixed(4) : fmt(v);
+const fmtL = d => range === 'monthly' ? d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }) : range === 'weekly' ? 'Wk of ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+function trend() {
+  const v = values(), s = SERIES[range], lbl = METRICS.find(m => m[0] === metric)[1];
+  const tot = metric === 'cr' ? cr(s.conv.reduce((a, b) => a + b), s.clicks.reduce((a, b) => a + b)) : metric === 'epc' ? s.comm.reduce((a, b) => a + b) / s.clicks.reduce((a, b) => a + b) : v.reduce((a, b) => a + b, 0);
+  $('#trTot').textContent = fmtM(tot);
+  $('#trLbl').textContent = `${metric === 'cr' || metric === 'epc' ? 'average ' : ''}${lbl.toLowerCase()} · ${range === 'daily' ? 'last 7 days' : range === 'weekly' ? 'last 8 weeks' : 'last 6 months'}`;
+  const opts = {
+    chart: { type: 'bar', height: 300, toolbar: { show: false }, fontFamily: 'Manrope, sans-serif', animations: { enabled: true, speed: 350, animateGradually: { enabled: false } } },
+    series: [{ name: lbl, data: v }], colors: ['#E3192D'],
+    plotOptions: { bar: { columnWidth: '42%', borderRadius: 4, borderRadiusApplication: 'end' } },
+    dataLabels: { enabled: false }, grid: { borderColor: '#ECEAE6', strokeDashArray: 3, xaxis: { lines: { show: false } } },
+    xaxis: { categories: s.labels.map(fmtL), axisBorder: { show: false }, axisTicks: { show: false }, labels: { style: { colors: '#6C6F78', fontSize: '11.5px', fontWeight: 600 } } },
+    yaxis: { labels: { formatter: x => metric === 'comm' ? '$' + Math.round(x) : metric === 'cr' ? x.toFixed(2) + '%' : metric === 'epc' ? '$' + x.toFixed(3) : (x >= 1000 ? (x / 1000).toFixed(x >= 10000 ? 0 : 1) + 'k' : Math.round(x)), style: { colors: '#A3A5AD', fontSize: '11px' } } },
+    states: { hover: { filter: { type: 'darken', value: .85 } } },
+    tooltip: { custom: ({ dataPointIndex: i }) => `<div class="tt"><small>${fmtL(s.labels[i])}</small><b>${fmtM(v[i])}</b> ${lbl.toLowerCase()}</div>` },
+  };
+  if (chart) chart.updateOptions(opts, true, true); else { chart = new ApexCharts($('#trend'), opts); chart.render(); }
+}
+$('#trMetric').onclick = e => { const b = e.target.closest('button'); if (!b) return; metric = b.dataset.m; $$('#trMetric button').forEach(x => x.setAttribute('aria-pressed', x === b)); trend(); };
+$('#trRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; $$('#trRange button').forEach(x => x.setAttribute('aria-pressed', x === b)); trend(); };
+$('#csv').onclick = () => {
+  const s = SERIES[range], rows = [['Period', 'Clicks', 'Conversions', 'Commission'], ...s.labels.map((d, i) => [fmtL(d), s.clicks[i], s.conv[i], s.comm[i]])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = `vipaccess-trends-${range}.csv`; a.click(); toast('CSV downloaded');
+};
+trend();
+
+/* ---------- Traffic distribution + breakdown ---------- */
+const PAL = ['#E3192D', '#121317', '#F2A600', '#00A3A3', '#6A4CE2', '#A3A5AD'];
+const TRAF = {
+  dev: { h: 'Device', sub: 'by device', rows: [['Desktop', 603, 1], ['Mobile', 241, 0], ['Bot', 119, 0], ['Tablet', 1, 0]] },
+  os: { h: 'Operating system', sub: 'by operating system', rows: [['Windows', 512, 1], ['Android', 198, 0], ['iOS', 131, 0], ['Linux', 88, 0], ['Mac OS', 35, 0]] },
+};
+function traffic(k) {
+  const t = TRAF[k], rows = t.rows, total = rows.reduce((a, r) => a + r[1], 0), pct = v => v / total * 100;
+  const R = 62, CIRC = 2 * Math.PI * R, GAP = 2; let off = 0;
+  const arcs = rows.map((r, i) => { const len = Math.max(pct(r[1]) / 100 * CIRC - GAP, .5); const s = `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${PAL[i]}" stroke-width="16" stroke-dasharray="${len} ${CIRC - len}" stroke-dashoffset="${-off}"><title>${r[0]}: ${pct(r[1]).toFixed(1)}%</title></circle>`; off += pct(r[1]) / 100 * CIRC; return s; }).join('');
+  $('#aud').innerHTML = `<div class="aud"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="${rows.map(r => r[0] + ' ' + pct(r[1]).toFixed(1) + '%').join(', ')}">${arcs}</svg><div><span><b class="num">${fmt(total)}</b><small>Total clicks</small></span></div></div>
+    <div class="num">${rows.map((r, i) => `<div class="lr"><span class="sw" style="background:${PAL[i]}"></span><span class="n">${r[0]}</span><span class="v">${fmt(r[1])}</span><span class="pc">${pct(r[1]).toFixed(1)}%</span></div>`).join('')}</div></div>`;
+  $('#pbH').textContent = t.h; $('#pbSub').textContent = 'Clicks, conversions & conversion rate ' + t.sub;
+  $('#pb').innerHTML = rows.map((r, i) => `<tr><td><span class="cc" style="gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:${PAL[i]}"></span>${r[0]}</span></td><td class="r">${fmt(r[1])}</td><td class="r">${r[2]}</td><td class="r ${r[2] ? 'cr1' : 'cr0'}">${cr(r[2], r[1]).toFixed(2)}%</td><td style="min-width:110px"><span class="cbar" style="display:block"><i style="width:${pct(r[1])}%"></i></span></td></tr>`).join('');
+  $('#pbTop').textContent = rows[0][0] + ` (${pct(rows[0][1]).toFixed(1)}% of clicks)`;
+}
+$('#trafSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#trafSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); traffic(b.dataset.k); };
+traffic('dev');
+
+/* ---------- Recent conversions & approvals ---------- */
+$('#rc').innerHTML = CONVERSIONS.slice(0, 10).map(c => `<li><span class="av" style="background:${avColor(c.affiliate)}">${initials(c.affiliate)}</span>
+  <a class="mail" href="${affUrl(c.affiliate)}">${esc(c.affiliate)}</a><span class="amt">${usd(c.commission)}</span>
+  <span class="tags"><span class="chip ${c.payment === 'release' ? 'green' : 'amber'}">${c.payment}</span><span class="chip gray">${esc(c.campaign)}</span><span class="chip ink">${c.country}</span><span class="chip red plain">${esc(c.coupon)}</span></span><span class="t">${ago(c.date)}</span></li>`).join('');
+function approvals() {
+  const list = AFFILIATES.filter(a => a.status === 'pending');
+  $('#apSub').textContent = `${list.length} new affiliate${list.length === 1 ? '' : 's'} waiting for review`;
+  $('#ap').innerHTML = list.slice(0, 6).map(a => `<li data-id="${a.id}"><span class="av" style="background:${avColor(a.email)}">${initials(a.email)}</span><div class="t"><b>${esc(a.email)}</b><small>${esc(a.pay)} · joined ${ago(a.created)}</small></div>
+    <div class="btns"><button class="ok" data-a="ok" title="Approve" aria-label="Approve ${esc(a.email)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></button><button class="no" data-a="no" title="Reject" aria-label="Reject ${esc(a.email)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></li>`).join('') || '<li class="muted" style="font-weight:600">All caught up — no pending affiliates.</li>';
+}
+$('#ap').onclick = e => { const b = e.target.closest('button'); if (!b) return; const a = AFFILIATES.find(x => x.id === +b.closest('li').dataset.id); a.status = b.dataset.a === 'ok' ? 'active' : 'inactive'; toast(`${a.email} ${b.dataset.a === 'ok' ? 'approved' : 'rejected'}`); approvals(); kpis(); };
+approvals();
+
+/* ---------- Geography ---------- */
+const GEO = [['US', 320, 1], ['MY', 10, 0], ['SG', 9, 0], ['IN', 8, 0], ['IL', 4, 0], ['PT', 2, 0], ['AL', 1, 0], ['NO', 1, 0], ['UY', 1, 0], ['VN', 1, 0]];
+let gsort = 'clicks';
+function geoTable() {
+  const rows = [...GEO].sort((a, b) => gsort === 'clicks' ? b[1] - a[1] : b[2] - a[2] || b[1] - a[1]);
+  $('#gt').innerHTML = rows.map((g, i) => `<tr><td class="muted">${i + 1}</td><td>${cc(g[0])}</td><td class="r">${fmt(g[1])}</td><td class="r">${g[2]}</td><td class="r ${g[2] ? 'cr1' : 'cr0'}">${cr(g[2], g[1]).toFixed(2)}%</td></tr>`).join('');
+  $$('.gt th button').forEach(b => b.toggleAttribute('aria-sort', b.dataset.s === gsort));
+}
+$$('.gt th button').forEach(b => b.onclick = () => { gsort = b.dataset.s; geoTable(); });
+geoTable();
+const maxC = Math.max(...GEO.map(g => g[1])); $('#mapMax').textContent = fmt(maxC);
+const lerp = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const mapColors = Object.fromEntries(GEO.map(g => [g[0], lerp('FFDDE0', '7A0A14', Math.sqrt(g[1] / maxC))]));
+let lastW = 0;
+function makeMap() {
+  const el = $('#map'); if (el.clientWidth === lastW) return; lastW = el.clientWidth; el.innerHTML = '';
+  new jsVectorMap({
+    selector: '#map', map: 'world', zoomButtons: true, zoomOnScroll: false,
+    regionStyle: { initial: { fill: '#E4E1DC', stroke: '#F5F4F2', strokeWidth: .7 }, hover: { fillOpacity: .8, cursor: 'pointer' } },
+    series: { regions: [{ attribute: 'fill', values: Object.fromEntries(GEO.map(g => [g[0], g[0]])), scale: mapColors }] },
+    onRegionTooltipShow(e, tip, code) { const g = GEO.find(x => x[0] === code); tip.text(g ? `<b>${COUNTRY[code] || code}</b><br>${fmt(g[1])} clicks · ${g[2]} conv.` : `<b>${tip.text()}</b><br>No traffic`, true); },
+  });
+}
+makeMap();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(makeMap, 250); });
+
+/* ---------- Period + auto refresh (swap render calls for your API fetch) ---------- */
+function all() { kpis(); compare(); }
+$('#period').onchange = e => { period = e.target.value; all(); };
+all();
+let left = 120, last = Date.now();
+setInterval(() => {
+  left--; if (left <= 0) { left = 120; last = Date.now(); all(); }
+  $('#cd').textContent = `${Math.floor(left / 60)}:${pad2(left % 60)}`; $('#upd').textContent = ago(last);
+}, 1000);
+</script>
+</body>
+</html>

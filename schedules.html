@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Schedules · VipAccess TV Affiliate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ==============================================================
+   VipAccess TV — brand tokens (same as dashboard)
+   ============================================================== */
+:root{
+  --red:#E3192D; --red-600:#C5111F; --red-800:#8E0A16; --red-50:#FFF0F1; --red-100:#FFDDE0;
+  --ink:#121317; --ink-2:#1C1E24; --ink-3:#2A2D35;
+  --bg:#F5F4F2; --card:#FFFFFF; --line:#ECEAE6; --line-2:#F3F2EF;
+  --text:#121317; --muted:#6C6F78; --faint:#A3A5AD;
+  --good:#16A34A; --good-50:#E9F8EF;
+  --r:12px;
+  --sh:0 1px 2px rgba(18,19,23,.035);
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --side:230px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg{flex:none}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
+
+/* ---------- Floating sidebar (shared) ---------- */
+.side{position:fixed;top:12px;bottom:12px;left:12px;width:var(--side);background:var(--ink);color:#C9CBD2;border-radius:14px;display:flex;flex-direction:column;z-index:50;overflow:hidden}
+.side::before{content:"";position:absolute;width:300px;height:300px;left:-120px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(227,25,45,.45),transparent 65%);pointer-events:none}
+.brand{position:relative;display:flex;align-items:center;gap:10px;padding:22px 20px 20px}
+.brand-mark{width:36px;height:36px;border-radius:8px;background:var(--red);display:grid;place-items:center;box-shadow:0 8px 18px -6px rgba(227,25,45,.8)}
+.brand-name{font-weight:800;font-style:italic;font-size:16px;color:#fff;letter-spacing:-.3px;line-height:1}
+.brand-name em{font-style:italic;background:#fff;color:var(--red);font-size:10px;padding:1px 4px 2px;border-radius:3px;margin-left:3px;vertical-align:2px}
+.brand-sub{font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7B7E88;margin-top:4px}
+.nav{position:relative;flex:1;overflow-y:auto;padding:4px 12px}
+.nav-h{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5C5F69;padding:16px 10px 6px}
+.nav a{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:8px;font-weight:600;color:#AEB1B9;transition:.15s}
+.nav a svg{width:18px;height:18px}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.on{background:#fff;color:var(--ink)}
+.nav a.on svg{color:var(--red)}
+.side-cta{position:relative;margin:12px;padding:16px;border-radius:10px;background:linear-gradient(150deg,var(--red),var(--red-800));color:#fff}
+.side-cta b{display:block;font-size:13.5px}
+.side-cta p{font-size:12px;opacity:.85;margin:3px 0 12px}
+.side-cta a{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:7px;background:#fff;color:var(--red);font-weight:800;font-size:12.5px}
+
+/* ---------- Top + layout (shared) ---------- */
+.app{margin-left:calc(var(--side) + 24px);min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:22px 28px 6px 6px}
+.top-mark{display:none}
+.hello h1{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.15}
+.hello small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px;border-radius:999px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);font-weight:700;font-size:12.5px;transition:.15s}
+.pill-btn:hover{color:var(--red)}
+.pill-btn.icon{width:40px;padding:0;justify-content:center}
+.bal-chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:13px}
+.bal-chip i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.bal-chip span{font-weight:600;opacity:.85}
+.wrap{padding:14px 28px 40px 6px;max-width:1480px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);min-width:0}
+
+/* ---------- Stats strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.st{display:flex;align-items:center;gap:12px;padding:14px 18px}
+.st + .st{border-left:1px solid var(--line-2)}
+.st-ic{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:var(--line-2);color:var(--ink)}
+.st-ic.live{background:var(--red-50);color:var(--red)}
+.st-ic.live i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.st-ic.live.on i{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(227,25,45,.5)}70%{box-shadow:0 0 0 8px rgba(227,25,45,0)}100%{box-shadow:0 0 0 0 rgba(227,25,45,0)}}
+.st-ic.up{background:var(--red-50);color:var(--red)}
+.st b{display:block;font-size:22px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+.st small{font-size:12px;color:var(--muted);font-weight:600}
+
+/* ---------- Filters ---------- */
+.filters{padding:14px 16px}
+.f-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f-row + .f-row{margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:700;white-space:nowrap;transition:.12s}
+.chip:hover{border-color:#CFCCC6}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.chip i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--line-2);padding:1px 7px;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true] i{background:var(--red);color:#fff}
+.chip.plain{padding:0 12px}
+.search{display:flex;align-items:center;gap:8px;height:38px;width:280px;max-width:100%;padding:0 12px;border-radius:999px;background:var(--bg);border:1px solid transparent;transition:.15s}
+.search:focus-within{border-color:var(--ink);background:#fff}
+.search svg{color:var(--faint)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:13px;font-weight:600}
+.search input::placeholder{color:var(--faint);font-weight:500}
+
+/* ---------- Day groups + match rows ---------- */
+.day{overflow:hidden}
+.day-h{display:flex;align-items:center;gap:8px;padding:12px 18px;background:#FBFAF8;border-bottom:1px solid var(--line-2);font-weight:800;font-size:13px}
+.day-h svg{color:var(--red)}
+.day-h .ct{margin-left:auto;font-size:11px;font-weight:800;background:var(--card);border:1px solid var(--line);padding:1px 8px;border-radius:999px;color:var(--muted)}
+.row{display:grid;grid-template-columns:90px 90px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line-2);transition:background .12s}
+.row:last-child{border-bottom:0}
+.row:hover{background:#FDFCFB}
+.t b{display:block;font-size:13.5px;font-weight:800}
+.t small{font-size:11.5px;color:var(--muted);font-weight:600}
+.t.live small{color:var(--red);font-weight:800}
+.lg{justify-self:start;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:5px;border:1px solid}
+.vs-line{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:8px}
+.tm{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;min-width:0}
+.tm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm.home{justify-content:flex-end;text-align:right}
+.crest{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:9px;font-weight:800;letter-spacing:-.2px;flex:none}
+.vs{text-align:center;font-size:10.5px;font-weight:800;color:var(--faint)}
+.promo{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:800;white-space:nowrap;transition:.15s}
+.promo svg{color:var(--red)}
+.promo:hover{background:var(--red);border-color:var(--red);color:#fff}
+.promo:hover svg{color:#fff}
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:15px;margin:10px 0 2px}
+.more-btn{display:block;width:100%;padding:12px;font-size:12.5px;font-weight:800;color:var(--red);border-top:1px solid var(--line-2)}
+.more-btn:hover{background:var(--red-50)}
+
+/* ---------- Mobile tab bar + sheet (shared) ---------- */
+.tabbar{display:none}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,11,14,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--card);border-radius:14px 14px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:6px;background:var(--line);margin:0 auto 12px}
+.sheet a{display:flex;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:8px;font-weight:700}
+.sheet a:hover,.sheet a.on{background:var(--line-2)}
+.sheet a.on svg{color:var(--red)}
+.sheet a svg{color:var(--muted)}
+body.sheet-open .sheet{transform:none}
+body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  :root{--side:76px}
+  .brand{justify-content:center;padding:20px 0}
+  .brand-txt,.nav-h,.nav a span,.side-cta{display:none}
+  .nav a{justify-content:center;padding:0;margin-bottom:4px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st:nth-child(3){border-left:0}
+  .st:nth-child(n+3){border-top:1px solid var(--line-2)}
+}
+@media (max-width:900px){
+  .row{grid-template-columns:78px minmax(0,1fr) auto;grid-template-areas:"t m p" "l m p"}
+  .row .t{grid-area:t}.row .lg{grid-area:l}.row .vs-line{grid-area:m}.row .promo{grid-area:p}
+  .vs-line{grid-template-columns:1fr;gap:4px}
+  .tm.home{justify-content:flex-start;text-align:left;flex-direction:row-reverse}
+  .vs{display:none}
+}
+@media (max-width:767px){
+  .side{display:none}
+  .app{margin-left:0;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .top{padding:14px 14px 4px}
+  .top-mark{display:grid;width:36px;height:36px;border-radius:8px;background:var(--red);place-items:center}
+  .hello h1{font-size:19px}
+  .hello small{font-size:11.5px}
+  .bal-chip span{display:none}
+  .bal-chip{height:38px;padding:0 12px 0 5px}
+  .pill-btn.icon{width:38px;height:38px}
+  .wrap{padding:10px 14px 24px;gap:12px}
+  .st{padding:12px}
+  .st-ic{width:32px;height:32px}
+  .st b{font-size:19px}
+  .st small{font-size:11px}
+  .filters{padding:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .chips::-webkit-scrollbar{display:none}
+  .search{width:100%;order:-1}
+  .row{padding:10px 12px;gap:4px 10px}
+  .promo{width:34px;height:34px;padding:0;justify-content:center}
+  .promo .pl{display:none}
+  .day-h{padding:12px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);border-radius:12px;padding:8px 4px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#8C8F98;padding:4px 0}
+  .tabbar svg{width:20px;height:20px}
+  .tabbar .on{color:#fff}
+  .tabbar .on svg{color:var(--red)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Balance pill + sidebar account footer (shared) ---------- */
+.bal-pill{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 5px 0 15px;border-radius:12px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap;transition:.15s;box-shadow:0 6px 16px -10px rgba(18,19,23,.6)}
+.bal-pill svg{color:#FF6B78}
+.bal-pill span{color:#C9CBD2}
+.bal-pill b{display:grid;place-items:center;height:36px;padding:0 13px;border-radius:9px;background:var(--red);color:#fff;font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+.bal-pill:hover b{background:var(--red-600)}
+.side-foot{position:relative;padding:8px 12px 12px}
+.mgr{padding:12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.mgr-k{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6E717B}
+.mgr-p{display:flex;align-items:center;gap:10px;margin:10px 0}
+.mgr-av{position:relative;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.mgr-av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid var(--ink)}
+.mgr-p b{display:block;font-size:13px;color:#fff;line-height:1.25}
+.mgr-p small{font-size:11.5px;color:#7B7E88}
+.mgr-wa{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:8px;background:#25D366;color:#fff;font-size:12.5px;font-weight:800}
+.mgr-wa.off{background:rgba(255,255,255,.06);color:#6E717B;cursor:not-allowed}
+.me{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.08)}
+.me-av{width:36px;height:36px;border-radius:50%;background:#2A2D35;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.me-t{min-width:0;flex:1}
+.me-t b{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-t small{display:block;font-size:11.5px;color:#7B7E88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-out{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#AEB1B9;flex:none;transition:.15s}
+.me-out:hover{background:rgba(227,25,45,.16);color:#FF6B78}
+.sheet-me{display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px 10px 0;border-top:1px solid var(--line)}
+.sheet-me .me-av{background:var(--ink)}
+.sheet-me .me-t b{color:var(--ink)}
+.sheet-me .me-t small{color:var(--muted)}
+.sheet-me .me-out{color:var(--muted);border:1px solid var(--line)}
+.sheet-me .me-out:hover{color:var(--red);background:var(--red-50)}
+@media (max-width:1180px){
+  .mgr,.me-t{display:none}
+  .side-foot{padding:8px 0 14px}
+  .me{flex-direction:column;gap:6px;border-top:0;padding:0;margin:0}
+  .sheet-me .me-t{display:block}
+}
+@media (max-width:767px){
+  .bal-pill{height:40px;padding-left:12px;gap:7px}
+  .bal-pill span{display:none}
+  .bal-pill b{height:30px;font-size:14px;padding:0 10px}
+}
+
+/* ---------- Compact sidebar: fits the screen, no scrollbar ---------- */
+.nav{scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{height:36px}
+@media (min-width:1181px){
+  .brand{padding:18px 20px 12px}
+  .nav{padding:2px 12px}
+  .nav-h{padding:12px 10px 4px}
+  .side-foot{padding:6px 12px 12px}
+  .mgr{padding:10px 12px}
+  .mgr-p{margin:8px 0}
+  .mgr-av{width:34px;height:34px}
+  .mgr-wa{height:32px}
+  .me{margin-top:8px;padding-top:10px}
+  .me-av{width:34px;height:34px}
+}
+@media (min-width:1181px) and (max-height:740px){
+  .mgr-wa{display:none}
+  .mgr-p{margin-bottom:0}
+  .nav-h{padding-top:9px}
+  .nav a{height:33px}
+}
+@media (min-width:1181px) and (max-height:620px){
+  .mgr{display:none}
+  .me{border-top:0;margin-top:0}
+}
+
+/* ---------- Logo ---------- */
+.brand{flex-direction:column;align-items:flex-start;gap:4px}
+.brand-logo{display:block;width:100%;max-width:186px;height:auto}
+.brand-icon{display:none;width:46px;height:46px}
+.brand .brand-sub{margin:0 0 0 46px;font-size:9.5px;letter-spacing:.24em}
+.brand-mark,.brand-txt{display:none}
+.top-mark{background:none!important;box-shadow:none}
+.top-mark img{width:100%;height:100%;display:block}
+@media (max-width:1180px){
+  .brand{align-items:center}
+  .brand-logo,.brand .brand-sub{display:none}
+  .brand-icon{display:block}
+}
+@media (max-width:767px){.top-mark{width:38px!important;height:38px!important}}
+
+/* ---------- Mobile header + drawer ---------- */
+.menu-btn,.side-bg,.side-x{display:none}
+@media (max-width:767px){
+  .top{position:sticky;top:0;z-index:55;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;gap:10px;margin-bottom:4px}
+  .top-mark{display:none!important}
+  .menu-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--ink);flex:none;margin-left:-6px}
+  .menu-btn:active{background:var(--line-2)}
+  .hello small,.hello .crumb{display:none}
+  .hello h1{font-size:18px;letter-spacing:-.4px}
+  /* sidebar becomes a drawer */
+  .side{display:flex;top:0;bottom:0;left:0;width:min(300px,84vw);border-radius:0 16px 16px 0;transform:translateX(-105%);transition:transform .25s ease;z-index:95;box-shadow:20px 0 40px -20px rgba(0,0,0,.5)}
+  body.side-open .side{transform:none}
+  .side-bg{display:block;position:fixed;inset:0;z-index:90;background:rgba(10,11,14,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.side-open .side-bg{opacity:1;pointer-events:auto}
+  body.side-open{overflow:hidden}
+  .side-x{display:grid;place-items:center;position:absolute;top:16px;right:12px;width:34px;height:34px;border-radius:8px;color:#AEB1B9;z-index:2}
+  .side-x:hover{background:rgba(255,255,255,.08);color:#fff}
+  /* undo the icon-rail styles inside the drawer */
+  .brand{align-items:flex-start;padding:20px 20px 12px}
+  .brand-logo{display:block}
+  .brand-icon{display:none}
+  .brand .brand-sub{display:block}
+  .nav{padding:2px 12px}
+  .nav-h{display:block;padding:12px 10px 4px}
+  .nav a{justify-content:flex-start;padding:0 12px;margin-bottom:0;height:40px}
+  .nav a span{display:inline}
+  .side-foot{padding:6px 12px calc(12px + env(safe-area-inset-bottom))}
+  .mgr{display:block;padding:10px 12px}
+  .me{flex-direction:row;gap:10px;margin-top:10px;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .me .me-t{display:block}
+}
+
+/* mobile: no bottom tab bar (drawer has the full menu), balance pill without icon */
+@media (max-width:767px){
+  .tabbar,.sheet,.sheet-bg{display:none!important}
+  .app{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  .bal-pill svg{display:none}
+  .bal-pill{padding:0 4px;background:none;box-shadow:none;height:auto}
+  .bal-pill b{height:36px;padding:0 13px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= SIDEBAR ======================= -->
+<aside class="side" id="side" aria-label="Main navigation">
+  <button class="side-x" id="sideX" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="brand">
+    <img class="brand-logo" src="assets/logo.png" alt="VipAccess TV" width="186" height="42" />
+    <img class="brand-icon" src="assets/logo-mark.png" alt="VipAccess TV" width="46" height="46" />
+    <span class="brand-sub">Affiliate panel</span>
+  </div>
+  <nav class="nav">
+    <div class="nav-h">Overview</div>
+    <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Dashboard</span></a>
+    <div class="nav-h">Promote &amp; Track</div>
+    <a href="campaign.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Campaign</span></a>
+    <a href="schedules.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Schedules</span></a>
+    <a href="links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>My Links</span></a>
+    <a href="clicks.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 9 5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/></svg><span>Clicks</span></a>
+    <a href="conversion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Conversion</span></a>
+    <div class="nav-h">Account</div>
+    <a href="billing.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg><span>Billing</span></a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mgr">
+      <div class="mgr-k">Your account manager</div>
+      <div class="mgr-p"><span class="mgr-av">VP<i title="Online"></i></span><div><b>VipAccess Partner Team</b><small>Manager</small></div></div>
+      <a class="mgr-wa off" aria-disabled="true" title="WhatsApp number not added yet"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp not set</a>
+    </div>
+    <div class="me">
+      <a href="profile.html" class="me-av" title="Mohammad Mizan">MM</a>
+      <a href="profile.html" class="me-t"><b>Mohammad Mizan</b><small>ovi.mrahman@gmail.com</small></a>
+      <button class="me-out" aria-label="Log out" title="Log out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg></button>
+    </div>
+  </div>
+</aside>
+<div class="side-bg" id="sideBg"></div>
+
+<!-- ======================= APP ======================= -->
+<div class="app">
+  <header class="top">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a href="index.html" class="top-mark" aria-label="VipAccess TV home"><img src="assets/logo-tile.png" alt="" /></a>
+    <div class="hello"><h1>Schedules</h1><small id="subtitle">Live and upcoming matches</small></div>
+    <div class="top-r">
+      <a href="billing.html" class="bal-pill num" title="Current balance — open billing"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><rect x="13" y="9" width="9" height="6" rx="2"/></svg><span>Balance</span><b>$325.70</b></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ===== Stats ===== -->
+    <section class="card stats num" aria-label="Schedule summary">
+      <div class="st"><span class="st-ic live" id="liveIc"><i></i></span><div><b id="sLive">0</b><small>Live now</small></div></div>
+      <div class="st"><span class="st-ic up"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg></span><div><b id="sUp">0</b><small>Upcoming · next 7 days</small></div></div>
+      <div class="st"><span class="st-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5"/></svg></span><div><b id="sLg">0</b><small>Leagues</small></div></div>
+      <div class="st"><span class="st-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><b id="sShow">0</b><small>Showing · after filters</small></div></div>
+    </section>
+
+    <!-- ===== Filters ===== -->
+    <section class="card filters" aria-label="Filter matches">
+      <div class="f-row">
+        <div class="chips" id="leagueChips" role="group" aria-label="League"></div>
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search team or event" aria-label="Search team or event" autocomplete="off" />
+        </label>
+      </div>
+      <div class="f-row"><div class="chips" id="dateChips" role="group" aria-label="Date"></div></div>
+    </section>
+
+    <!-- ===== Match list ===== -->
+    <div id="list" class="wrap" style="padding:0;gap:14px" aria-live="polite"></div>
+
+  </main>
+</div>
+
+<!-- ======================= MOBILE TAB BAR ======================= -->
+<nav class="tabbar" aria-label="Mobile navigation">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Home</a>
+  <a href="campaign.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Campaign</a>
+  <a href="schedules.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedules</a>
+  <a href="links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Links</a>
+  <button id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" role="dialog" aria-label="More">
+  <a href="clicks.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 9 5 12 1.8-5.2L21 14z"/></svg>Clicks</a>
+  <a href="conversion.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Conversion</a>
+  <a href="billing.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Billing</a>
+  <a href="profile.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+  <div class="sheet-me"><span class="me-av">MM</span><div class="me-t"><b>Mohammad Mizan</b><small>ovi.mrahman@gmail.com</small></div><button class="me-out" aria-label="Log out" title="Log out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg></button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+/* League colours — brand-friendly, each league keeps its own colour */
+const LEAGUES = {
+  NCAAF:  { c: '#16A34A' },
+  NBA:    { c: '#E3192D' },
+  BOXING: { c: '#121317' },
+  NFL:    { c: '#2563EB' },
+  SOCCER: { c: '#D97706' },
+  RUGBY:  { c: '#7C3AED' },
+  NHL:    { c: '#0891B2' },
+};
+
+/* ------------------------------------------------------------------
+   SAMPLE schedule — replace with your API (array of
+   { league, home, away, start: Date }).
+   The first 9 fixtures match the current site; the rest are generated
+   so the counts per league/day mirror the live page.
+   ------------------------------------------------------------------ */
+const TEAMS = {
+  NCAAF: ['Jacksonville State','Louisiana','Air Force','UTSA','Ohio State','Michigan','Texas','Alabama','Georgia','Oregon','Clemson','LSU','Penn State','USC','Notre Dame','Florida State'],
+  NBA: ['Orlando Magic','Charlotte Hornets','Washington Wizards','Cleveland Cavaliers','Atlanta Hawks','Detroit Pistons','Boston Celtics','Portland Trail Blazers','Brooklyn Nets','San Antonio Spurs','Miami Heat','Chicago Bulls','New York Knicks','Utah Jazz','Los Angeles Lakers','Golden State Warriors','Denver Nuggets','Phoenix Suns','Dallas Mavericks','Milwaukee Bucks','Philadelphia 76ers','Toronto Raptors'],
+  NFL: ['Kansas City Chiefs','Buffalo Bills','Philadelphia Eagles','Dallas Cowboys','San Francisco 49ers','Detroit Lions','Baltimore Ravens','Green Bay Packers','Miami Dolphins','New York Jets','Pittsburgh Steelers','Cincinnati Bengals','Los Angeles Rams','Seattle Seahawks','Minnesota Vikings','Chicago Bears'],
+  SOCCER: ['Arsenal','Chelsea','Liverpool','Manchester City','Manchester United','Tottenham','Newcastle','Aston Villa','Real Madrid','Barcelona','Atlético Madrid','Bayern Munich','Dortmund','PSG','Juventus','Inter','AC Milan','Napoli'],
+  RUGBY: ['Leinster','Munster','Saracens','Leicester Tigers','Toulouse','La Rochelle','Crusaders','Blues','Bath','Northampton'],
+  NHL: ['Toronto Maple Leafs','Boston Bruins','Edmonton Oilers','Colorado Avalanche','New York Rangers','Tampa Bay Lightning','Vegas Golden Knights','Dallas Stars','Florida Panthers','Carolina Hurricanes','Winnipeg Jets','Vancouver Canucks','Montreal Canadiens','Pittsburgh Penguins'],
+  BOXING: ['Devin Haney','Paro'],
+};
+const PER_LEAGUE = { NCAAF: 13, NBA: 53, BOXING: 1, NFL: 16, SOCCER: 37, RUGBY: 10, NHL: 36 };
+const PER_DAY = [18, 5, 30, 32, 30, 13, 38]; // tomorrow … +7 days
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildSchedule() {
+  const r = rng(2026), today = new Date(); today.setHours(0, 0, 0, 0);
+  const at = (day, h, m) => { const d = new Date(today); d.setDate(d.getDate() + day); d.setHours(h, m, 0, 0); return d; };
+  const fixed = [
+    ['NCAAF','Jacksonville State','Louisiana',1,0],['NCAAF','Air Force','UTSA',4,30],
+    ['NBA','Orlando Magic','Charlotte Hornets',6,0],['NBA','Washington Wizards','Cleveland Cavaliers',6,0],
+    ['NBA','Atlanta Hawks','Detroit Pistons',6,0],['NBA','Boston Celtics','Portland Trail Blazers',6,30],
+    ['NBA','Brooklyn Nets','San Antonio Spurs',6,30],['NBA','Miami Heat','Chicago Bulls',6,30],['NBA','New York Knicks','Utah Jazz',6,30],
+  ].map(f => ({ league: f[0], home: f[1], away: f[2], start: at(1, f[3], f[4]) }));
+  // remaining league slots
+  const left = { ...PER_LEAGUE }; fixed.forEach(f => left[f.league]--);
+  const pool = []; Object.entries(left).forEach(([lg, n]) => { for (let i = 0; i < n; i++) pool.push(lg); });
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = [...fixed]; let p = 0;
+  PER_DAY.forEach((n, di) => {
+    const need = di === 0 ? n - fixed.length : n;
+    for (let k = 0; k < need; k++) {
+      const lg = pool[p++], T = TEAMS[lg];
+      let a = Math.floor(r() * T.length), b = Math.floor(r() * T.length); if (a === b) b = (b + 1) % T.length;
+      const h = di === 0 ? 7 + Math.floor(r() * 16) : Math.floor(r() * 24), m = [0, 15, 30, 45][Math.floor(r() * 4)];
+      out.push({ league: lg, home: T[a], away: T[b], start: at(di + 1, Math.min(h, 23), m) });
+    }
+  });
+  return out.sort((x, y) => x.start - y.start);
+}
+const MATCHES = buildSchedule();
+
+/* Crest: initials on a colour derived from the team name */
+const CREST = ['#C8102E','#003087','#0077C0','#1D1160','#860038','#E03A3E','#1D428A','#007A33','#98002E','#006BB6','#5A2D81','#0C2340','#00471B','#552583'];
+const initials = n => n.split(/\s+/).filter(w => /[A-Za-z]/.test(w[0])).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+const crestColor = n => CREST[[...n].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % CREST.length];
+
+let league = 'ALL', dateKey = 'ALL', query = '', limit = {};
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isLive = m => { const now = Date.now(), s = m.start.getTime(); return now >= s && now < s + 2.5 * 3600e3; };
+function relTime(d) {
+  const diff = d - Date.now();
+  if (diff <= 0) return 'Live';
+  const h = Math.floor(diff / 3600e3), dd = Math.floor(h / 24);
+  return dd >= 1 ? `in ${dd}d` : h >= 1 ? `in ${h}h` : `in ${Math.max(1, Math.round(diff / 60e3))}m`;
+}
+function dayLabel(d) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - t) / 864e5);
+  const long = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const short = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return { long: diff === 0 ? 'Today · ' + long : diff === 1 ? 'Tomorrow · ' + long : long, chip: diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : short };
+}
+
+function chips() {
+  const byLg = {}; MATCHES.forEach(m => byLg[m.league] = (byLg[m.league] || 0) + 1);
+  $('#leagueChips').innerHTML = `<button class="chip" data-l="ALL" aria-pressed="${league === 'ALL'}">All leagues <i>${MATCHES.length}</i></button>` +
+    Object.keys(LEAGUES).filter(l => byLg[l]).map(l => `<button class="chip" data-l="${l}" aria-pressed="${league === l}"><span class="dot" style="background:${LEAGUES[l].c}"></span>${l} <i>${byLg[l]}</i></button>`).join('');
+  const pool = MATCHES.filter(m => league === 'ALL' || m.league === league);
+  const byDay = new Map(); pool.forEach(m => { const k = dayKey(m.start); if (!byDay.has(k)) byDay.set(k, { d: m.start, n: 0 }); byDay.get(k).n++; });
+  $('#dateChips').innerHTML = `<button class="chip plain" data-d="ALL" aria-pressed="${dateKey === 'ALL'}">All dates</button>` +
+    [...byDay].map(([k, v]) => `<button class="chip" data-d="${k}" aria-pressed="${dateKey === k}">${dayLabel(v.d).chip} <i>${v.n}</i></button>`).join('');
+  document.querySelectorAll('#leagueChips .chip').forEach(b => b.onclick = () => { league = b.dataset.l; limit = {}; chips(); render(); });
+  document.querySelectorAll('#dateChips .chip').forEach(b => b.onclick = () => { dateKey = b.dataset.d; limit = {}; chips(); render(); });
+}
+
+function row(m) {
+  const L = LEAGUES[m.league].c, live = isLive(m);
+  return `<div class="row">
+    <div class="t ${live ? 'live' : ''}"><b class="num">${m.start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</b><small>${live ? '● Live' : relTime(m.start)}</small></div>
+    <span class="lg" style="color:${L};border-color:${L}33;background:${L}10">${m.league}</span>
+    <div class="vs-line">
+      <div class="tm home"><span>${esc(m.home)}</span><i class="crest" style="background:${crestColor(m.home)}">${initials(m.home)}</i></div>
+      <span class="vs">VS</span>
+      <div class="tm"><i class="crest" style="background:${crestColor(m.away)}">${initials(m.away)}</i><span>${esc(m.away)}</span></div>
+    </div>
+    <a href="#" class="promo" aria-label="Promote ${esc(m.home)} vs ${esc(m.away)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span class="pl">Promote</span></a>
+  </div>`;
+}
+
+function render() {
+  const list = MATCHES.filter(m =>
+    (league === 'ALL' || m.league === league) &&
+    (dateKey === 'ALL' || dayKey(m.start) === dateKey) &&
+    (!query || (m.home + ' ' + m.away + ' ' + m.league).toLowerCase().includes(query)));
+  $('#sShow').textContent = list.length;
+  if (!list.length) { $('#list').innerHTML = `<section class="card empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><b>No matches found</b>Try another league, date or team name.</section>`; return; }
+  const groups = new Map(); list.forEach(m => { const k = dayKey(m.start); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
+  const PAGE = 12;
+  $('#list').innerHTML = [...groups].map(([k, ms]) => {
+    const shown = limit[k] || PAGE, rest = ms.length - shown;
+    return `<section class="card day" aria-label="${dayLabel(ms[0].start).long}">
+      <div class="day-h"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${dayLabel(ms[0].start).long}<span class="ct num">${ms.length}</span></div>
+      ${ms.slice(0, shown).map(row).join('')}
+      ${rest > 0 ? `<button class="more-btn" data-k="${k}">Show ${rest} more match${rest > 1 ? 'es' : ''}</button>` : ''}
+    </section>`;
+  }).join('');
+  document.querySelectorAll('.more-btn').forEach(b => b.onclick = () => { limit[b.dataset.k] = 999; render(); });
+}
+
+function stats() {
+  const live = MATCHES.filter(isLive).length;
+  const wk = Date.now() + 7 * 864e5;
+  $('#sLive').textContent = live;
+  $('#liveIc').classList.toggle('on', live > 0);
+  $('#sUp').textContent = MATCHES.filter(m => m.start > Date.now() && m.start <= wk).length;
+  $('#sLg').textContent = new Set(MATCHES.map(m => m.league)).size;
+  $('#subtitle').textContent = `Live and upcoming matches across ${new Set(MATCHES.map(m => m.league)).size} leagues`;
+}
+
+$('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
+$('#moreBtn').onclick = () => document.body.classList.add('sheet-open');
+$('#sheetBg').onclick = () => document.body.classList.remove('sheet-open');
+addEventListener('keydown', e => e.key === 'Escape' && document.body.classList.remove('sheet-open'));
+
+stats(); chips(); render();
+setInterval(() => { stats(); render(); }, 60e3); // keep "in 3h" / live state fresh
+</script>
+<script>
+/* mobile drawer */
+(function () {
+  const b = document.getElementById('menuBtn'), bg = document.getElementById('sideBg');
+  if (!b) return;
+  const set = open => { document.body.classList.toggle('side-open', open); b.setAttribute('aria-expanded', open); };
+  b.onclick = () => set(true);
+  bg.onclick = () => set(false);
+  document.getElementById('sideX').onclick = () => set(false);
+  document.querySelectorAll('.side .nav a').forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => e.key === 'Escape' && set(false));
+})();
+</script>
+</body>
+</html>

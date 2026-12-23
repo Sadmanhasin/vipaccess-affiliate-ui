@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Campaigns · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+/* stat cards (same as affiliate campaigns page, no bars) */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:12px 16px;display:flex;flex-direction:column;min-height:96px}
+.stat-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.stat-ic{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--line-2);color:var(--ink)}
+.stat-v{font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.1;margin-top:2px}
+.stat-f{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:auto;padding-top:4px}
+.stat.hot{background:var(--red-50);box-shadow:inset 0 0 0 1px var(--red-100)}
+.stat.hot .stat-h{color:var(--red-600)} .stat.hot .stat-v{color:var(--red)} .stat.hot .stat-ic{background:#fff;color:var(--red)}
+.stat.ever .stat-ic{background:var(--good-50);color:var(--good)}
+
+.toolbar.card{padding:12px;margin:0}
+.toolbar .sel{width:180px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cp{display:flex;flex-direction:column;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.cp:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(18,19,23,.35)}
+.cp.is-hot{box-shadow:0 0 0 2px var(--red)}
+.cp.off{opacity:.62}
+.ban{position:relative;aspect-ratio:16/8;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff;background:var(--ink)}
+.ban::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 24px,rgba(255,255,255,.04) 24px 25px)}
+.ban-t{position:relative;padding:0 16px}
+.ban-t b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1;text-transform:uppercase}
+.ban-t small{display:block;margin-top:9px;font-size:9.5px;font-weight:800;letter-spacing:.32em;color:#FF8A95}
+.b-id{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:800;background:rgba(18,19,23,.72);padding:3px 8px;border-radius:5px}
+.b-st{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:#fff;color:var(--good);padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.b-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-st.off{color:var(--muted)}
+.b-pr{position:absolute;left:10px;top:10px;font-size:10.5px;font-weight:800;background:var(--red);padding:3px 8px;border-radius:5px}
+.cp-b{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1;gap:12px}
+.cp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cp-n{font-size:15px;font-weight:800;letter-spacing:-.3px;text-transform:uppercase}
+.cp-s{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:5px;flex:none;text-transform:uppercase}
+.tag.hot{background:var(--red);color:#fff}
+.tag.evergreen{background:var(--ink);color:#fff}
+.com{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.com b{font-size:22px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.com small{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.com .chip{margin-left:auto}
+.dur small{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.dur small b{color:var(--ink)}
+.dur .bar{height:6px;border-radius:6px;background:var(--line-2);overflow:hidden}
+.dur .bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:700}
+.cp-f{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line-2)}
+.prio{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:34px}
+.prio button{width:28px;height:100%;display:grid;place-items:center;font-weight:800;color:var(--muted)}
+.prio button:hover{background:var(--line-2);color:var(--ink)}
+.prio span{min-width:26px;text-align:center;font-size:12.5px;font-weight:800}
+.prio-l{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+.cp-f .sp{margin-left:auto;display:flex;gap:6px}
+.icb{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--line-2);color:var(--ink);transition:.12s}
+.icb:hover{background:var(--ink);color:#fff}
+.icb.del{background:var(--red-50);color:var(--red)}
+.icb.del:hover{background:var(--red);color:#fff}
+.swatch{display:flex;gap:6px;flex-wrap:wrap}
+.swatch label{width:28px;height:28px;border-radius:6px;cursor:pointer;position:relative}
+.swatch input{position:absolute;opacity:0}
+.swatch input:checked + i{position:absolute;inset:-3px;border:2px solid var(--red);border-radius:8px}
+@media (max-width:1180px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:767px){
+  .stats{gap:8px} .stat{padding:12px;min-height:0} .stat-ic{display:none}
+  .toolbar .sel{flex:1;width:auto}
+  .cgrid{grid-template-columns:1fr;gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Campaigns</b></div><h1>Campaigns <span class="tot soft hide-m" style="vertical-align:4px;margin-left:4px"><b id="cnt">0</b> found</span></h1></div>
+    <div class="top-r"><button class="btn red pill" id="addBtn">Add campaign</button></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('campaigns');</script>
+
+  <main class="wrap">
+    <section class="stats num" id="stats" aria-label="Campaign summary"></section>
+    <div class="toolbar card">
+      <label class="search grow"><input id="q" type="search" placeholder="Search campaigns…" aria-label="Search campaigns" /></label>
+      <div class="seg" id="trSeg" role="group" aria-label="Trend"></div>
+      <div id="sortSel"></div>
+    </div>
+    <section class="cgrid" id="grid" aria-label="Campaigns"></section>
+  </main>
+</div>
+
+<script>
+$('#addBtn').insertAdjacentHTML('afterbegin', ICON.plus);
+$('.search').insertAdjacentHTML('afterbegin', ICON.search);
+let trend = 'all', q = '', sort = 'prio';
+$('#sortSel').innerHTML = selHTML('sort', [['prio', 'Sort: priority'], ['new', 'Sort: newest'], ['name', 'Sort: name A–Z'], ['end', 'Sort: ending soon']], sort, 'Sort');
+$('#sort').onchange = e => { sort = e.target.value; render(); };
+$('#q').oninput = e => { q = e.target.value.trim().toLowerCase(); render(); };
+$('#trSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; trend = b.dataset.t; render(); };
+
+const SI = {
+  all: '<path d="M4 6h16M4 12h16M4 18h10"/>', hot: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 2-4.5 2-7 2 1 3 3 3 3s1-3 0-7z"/>',
+  ever: '<path d="M12 3 5 14h5l-1 7 7-11h-5z"/>', pct: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+};
+const pctDone = c => Math.max(0, Math.min(100, (Date.now() - c.from) / (c.to - c.from) * 100));
+const daysLeft = c => Math.max(0, Math.ceil((c.to - Date.now()) / 864e5));
+
+function stats() {
+  const n = t => CAMPAIGNS.filter(c => c.trend === t).length, avg = CAMPAIGNS.reduce((a, c) => a + c.commission, 0) / (CAMPAIGNS.length || 1);
+  const tiles = [['', 'Total campaigns', CAMPAIGNS.length, `${CAMPAIGNS.filter(c => c.status === 'active').length} active`, 'all'],
+    ['hot', 'Hot', n('hot'), 'Pinned to the top for affiliates', 'hot'], ['ever', 'Evergreen', n('evergreen'), 'Always-on offers', 'ever'], ['', 'Avg commission', Math.round(avg) + '%', 'PERCENT of sale', 'pct']];
+  $('#stats').innerHTML = tiles.map(([c, l, v, f, i]) => `<div class="card stat ${c}"><div class="stat-h">${l}<span class="stat-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${SI[i]}</svg></span></div><div class="stat-v">${v}</div><div class="stat-f">${f}</div></div>`).join('');
+  $('#trSeg').innerHTML = [['all', 'All', CAMPAIGNS.length], ['hot', 'Hot', n('hot')], ['evergreen', 'Evergreen', n('evergreen')]].map(([k, l, c]) => `<button data-t="${k}" aria-pressed="${k === trend}">${l}<i>${c}</i></button>`).join('');
+}
+function card(c) {
+  const p = pctDone(c);
+  return `<article class="card cp ${c.trend === 'hot' ? 'is-hot' : ''} ${c.status !== 'active' ? 'off' : ''}" data-id="${c.id}">
+    <div class="ban" style="background:linear-gradient(135deg,${c.bg},#121317)"><div class="ban-t"><b>${esc(c.banner)}</b><small>VIP ACCESS TV</small></div>
+      <span class="b-id">#${c.id}</span><span class="b-st ${c.status !== 'active' ? 'off' : ''}">${c.status}</span>${c.prio > 1 ? `<span class="b-pr">P${c.prio}</span>` : ''}</div>
+    <div class="cp-b">
+      <div class="cp-head"><div style="min-width:0"><div class="cp-n">${esc(c.name)}</div><div class="cp-s">${esc(c.sub)}</div></div><span class="tag ${c.trend}">${c.trend === 'hot' ? '🔥 Hot' : 'Evergreen'}</span></div>
+      <div class="com num"><b>${c.commission}%</b><small>COMMISSION</small><span class="chip gray">${c.type}</span></div>
+      <div class="dur num"><small><span>${fmtD(c.from)} → ${fmtD(c.to)}</span><b>${p.toFixed(0)}%</b></small><div class="bar" role="progressbar" aria-valuenow="${p.toFixed(0)}" aria-valuemin="0" aria-valuemax="100" aria-label="Duration elapsed"><i style="width:${p}%"></i></div></div>
+      <div class="meta num"><span>Created <b>${fmtD(c.created)}</b></span><span>Updated <b>${ago(c.updated)}</b></span><span>Ends in <b>${fmt(daysLeft(c))} days</b></span></div>
+      <div class="cp-f"><span class="prio-l">Priority</span><span class="prio"><button data-a="down" aria-label="Lower priority">−</button><span class="num">${c.prio}</span><button data-a="up" aria-label="Raise priority">+</button></span>
+        <div class="sp"><button class="icb" data-a="edit" title="Edit" aria-label="Edit ${esc(c.name)}">${ICON.edit}</button><button class="icb del" data-a="del" title="Delete" aria-label="Delete ${esc(c.name)}">${ICON.del}</button></div></div>
+    </div></article>`;
+}
+function render() {
+  stats();
+  const L = CAMPAIGNS.filter(c => (trend === 'all' || c.trend === trend) && (!q || (c.name + ' ' + c.sub + ' ' + c.banner + ' ' + c.id).toLowerCase().includes(q)))
+    .sort(sort === 'prio' ? (a, b) => b.prio - a.prio || b.id - a.id : sort === 'new' ? (a, b) => b.created - a.created : sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => a.to - b.to);
+  $('#cnt').textContent = L.length;
+  $('#grid').innerHTML = L.map(card).join('') || '<div class="empty card" style="grid-column:1/-1"><b>No campaigns found</b>Try another search or filter.</div>';
+}
+
+const COLORS = ['#3D1A78', '#7A0A14', '#1E2A4A', '#1F3A2E', '#14213D', '#22272F', '#5A0E16', '#2C3A12'];
+const iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+function form(c) {
+  const v = c || { name: '', sub: '', banner: '', trend: 'evergreen', bg: COLORS[0], from: new Date(), to: new Date(Date.now() + 365 * 864e5), prio: 1, commission: 65, type: 'PERCENT', status: 'active' };
+  openModal(`<h3>${c ? 'Edit campaign #' + c.id : 'Add campaign'}</h3>
+    <div class="row2"><label class="fld"><span>Name</span><input name="name" required value="${esc(v.name)}" placeholder="e.g. NBA SIGNUP" /></label>
+      <label class="fld"><span>Subtitle</span><input name="sub" value="${esc(v.sub)}" placeholder="e.g. 2026" /></label></div>
+    <div class="row2"><label class="fld"><span>Banner text</span><input name="banner" value="${esc(v.banner)}" placeholder="Shown on the banner" /></label>
+      <label class="fld"><span>Trend</span>${selHTML('fTr', [['hot', 'Hot'], ['evergreen', 'Evergreen']], v.trend, 'Trend')}</label></div>
+    <div class="row2"><label class="fld"><span>Commission</span><input name="com" type="number" min="0" max="100" step="1" required value="${v.commission}" /></label>
+      <label class="fld"><span>Type</span>${selHTML('fType', [['PERCENT', 'Percent of sale'], ['FIXED', 'Fixed amount']], v.type, 'Type')}</label></div>
+    <div class="row2"><label class="fld"><span>Start date</span><input name="from" type="date" required value="${iso(v.from)}" /></label>
+      <label class="fld"><span>End date</span><input name="to" type="date" required value="${iso(v.to)}" /></label></div>
+    <div class="row2"><label class="fld"><span>Priority <em>(higher shows first)</em></span><input name="prio" type="number" min="1" max="99" value="${v.prio}" /></label>
+      <label class="fld"><span>Status</span>${selHTML('fSt', [['active', 'Active'], ['paused', 'Paused']], v.status, 'Status')}</label></div>
+    <div class="fld"><span>Banner color</span><div class="swatch">${COLORS.map(x => `<label style="background:${x}" title="${x}"><input type="radio" name="bg" value="${x}" ${x === v.bg ? 'checked' : ''} /><i></i></label>`).join('')}</div></div>
+    <p id="fErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">${c ? 'Save changes' : 'Add campaign'}</button></div>`, f => {
+    const from = new Date(f.from.value + 'T00:00:00'), to = new Date(f.to.value + 'T00:00:00');
+    if (!f.name.value.trim()) { $('#fErr').textContent = 'Name is required.'; return false; }
+    if (!(to > from)) { $('#fErr').textContent = 'End date must be after the start date.'; return false; }
+    const d = { name: f.name.value.trim().toUpperCase(), sub: f.sub.value.trim(), banner: f.banner.value.trim() || f.name.value.trim(), trend: $('#fTr').value, commission: +f.com.value, type: $('#fType').value, from, to, prio: Math.max(1, +f.prio.value || 1), status: $('#fSt').value, bg: (f.querySelector('[name=bg]:checked') || {}).value || COLORS[0], updated: new Date() };
+    if (c) { Object.assign(c, d); toast('Campaign updated'); } else { CAMPAIGNS.unshift({ ...d, id: Math.max(...CAMPAIGNS.map(x => x.id)) + 1, created: new Date() }); toast('Campaign added'); }
+    render();
+  }, true);
+}
+$('#grid').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const c = CAMPAIGNS.find(x => x.id === +b.closest('.cp').dataset.id), a = b.dataset.a;
+  if (a === 'up' || a === 'down') { c.prio = Math.max(1, Math.min(99, c.prio + (a === 'up' ? 1 : -1))); c.updated = new Date(); render(); toast(`${c.name} priority → ${c.prio}`); }
+  else if (a === 'edit') form(c);
+  else confirmBox('Delete campaign?', `<b>${esc(c.name)}</b> will stop showing to affiliates. Existing links will stop tracking.`, 'Delete', () => { CAMPAIGNS.splice(CAMPAIGNS.indexOf(c), 1); render(); toast('Campaign deleted'); });
+};
+$('#addBtn').onclick = () => form(null);
+render();
+</script>
+</body>
+</html>

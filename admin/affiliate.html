@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Affiliate · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+/* ---------- hero ---------- */
+.hero{overflow:hidden}
+.hero .ph{margin:10px;padding:18px 22px}
+.back{position:relative;z-index:1;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;flex:none;transition:.15s}
+.back:hover{background:var(--red)}
+.h-av{position:relative;z-index:1;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.h-t{position:relative;z-index:1;min-width:0}
+.h-t h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.h-t small{font-weight:600}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:6px 10px 12px}
+.info > div{display:flex;align-items:center;gap:12px;padding:12px 14px;min-width:0}
+.info .ic{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--line-2);color:var(--ink);flex:none}
+.info .ic.red{background:var(--red-50);color:var(--red)}
+.info .ic.good{background:var(--good-50);color:var(--good)}
+.info small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.info b{display:block;font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info a.v{color:var(--red);font-weight:800;font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info a.v:hover{text-decoration:underline}
+.info .money{font-size:13.5px}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;padding:5px;border-radius:12px;background:var(--card);border:1px solid var(--line);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap;transition:.15s}
+.tabs a:hover{color:var(--ink);background:var(--line-2)}
+.tabs a[aria-selected=true]{background:var(--ink);color:#fff}
+.tabs a[aria-selected=true] svg{color:#FF8A95}
+.tabs a i{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--line-2);color:var(--muted)}
+.tabs a[aria-selected=true] i{background:var(--red);color:#fff}
+.pane[hidden]{display:none}
+/* ---------- profile ---------- */
+.dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0;font-size:13px}
+.dl dt,.dl dd{padding:11px 0;border-bottom:1px solid var(--line-2)}
+.dl dt{color:var(--muted);font-weight:700}
+.dl dd{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.dl dt:nth-last-of-type(1),.dl dd:last-child{border-bottom:0}
+.box{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px}
+.box .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--line-2);color:var(--ink);flex:none}
+.box small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.box b,.box a{display:block;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.box a:hover{color:var(--red)}
+.box > div{min-width:0;flex:1}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.mini div{padding:12px;border-radius:8px;background:var(--bg)}
+.mini small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.mini b{font-size:19px;font-weight:800;letter-spacing:-.5px}
+/* ---------- payments ---------- */
+.pay-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pay-bar .fld{margin:0}
+.pay-bar .fld input{height:40px;width:160px}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sum-c{padding:11px 14px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.sum-c .l{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.sum-c .l span{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--line-2);color:var(--ink)}
+.sum-c .v{font-size:21px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin-top:2px}
+.sum-c .l svg{width:14px;height:14px}
+.sum-c .f{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
+.sum-c.dark{background:linear-gradient(135deg,var(--ink),var(--ink-3));color:#fff}
+.sum-c.dark .l,.sum-c.dark .f{color:#9EA1AA}
+.sum-c.dark .l span{background:rgba(255,255,255,.08);color:#FF8A95}
+.sum-c.hot{background:var(--red);color:#fff}
+.sum-c.hot .l,.sum-c.hot .f{color:#FFD1D5}
+.sum-c.hot .l span{background:rgba(255,255,255,.16);color:#fff}
+.sum-c.hot::after,.sum-c.dark::after{content:"";position:absolute;right:-40px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%)}
+.note{color:var(--muted);font-weight:600;font-size:12px}
+/* ---------- light theme for this page ---------- */
+.ph{background:linear-gradient(120deg,#fff 0%,#fff 45%,var(--red-50) 100%);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.ph::after{background:radial-gradient(circle,rgba(227,25,45,.10),transparent 65%)}
+.ph small{color:var(--muted)}
+.back{background:var(--line-2);color:var(--ink)}
+.back:hover{background:var(--red);color:#fff}
+.h-av{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.ph .btn.ghost-d{border-color:var(--line);color:var(--ink);background:#fff}
+.ph .btn.ghost-d:hover{border-color:var(--ink);background:#fff}
+.ph .btn.white{background:var(--red);color:#fff}
+.ph .btn.white svg{color:#fff}
+.ph .btn.white:hover{background:var(--red-600)}
+.sum-c.dark{background:#fff;color:var(--ink)}
+.sum-c.dark .l,.sum-c.dark .f{color:var(--muted)}
+.sum-c.dark .l span{background:var(--line-2);color:var(--ink)}
+.sum-c.hot{background:var(--red-50);color:var(--red);box-shadow:inset 0 0 0 1px var(--red-100)}
+.sum-c.hot .l{color:var(--red-600)}
+.sum-c.hot .f{color:var(--muted)}
+.sum-c.hot .l span{background:#fff;color:var(--red)}
+.sum-c.hot::after,.sum-c.dark::after{display:none}
+@media (max-width:1180px){ .info{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:767px){
+  .hero .ph{padding:14px;margin:8px}
+  .h-av{width:44px;height:44px;font-size:15px}
+  .hero .ph-r{width:100%}
+  .hero .ph-r .btn{flex:1}
+  .info{grid-template-columns:1fr 1fr;padding:4px 4px 8px}
+  .info > div{padding:10px;gap:10px}
+  .info .ic{display:none}
+  .tabs{width:100%}
+  .tabs a{padding:0 12px;height:36px;font-size:12.5px}
+  .sums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .sum-c{padding:10px}
+  .sum-c .v{font-size:15px}
+  .sum-c .l span,.sum-c .f{display:none}
+  .sum-c .l{font-size:10.5px}
+  .mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .mini b{font-size:16px}
+  .dl{grid-template-columns:100px minmax(0,1fr)}
+  .pay-bar .fld{flex:1}
+  .pay-bar .fld input{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <a href="affiliates.html">Affiliates</a> / <b id="crumbN">Affiliate</b></div><h1>Affiliate</h1></div>
+    <div class="top-r"><a class="btn ghost pill hide-m" href="affiliates.html">All affiliates</a></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('affiliates');</script>
+  <main class="wrap" id="main"></main>
+</div>
+
+<script>
+const id = +new URLSearchParams(location.search).get('id');
+const A = AFFILIATES.find(a => a.id === id) || AFFILIATES[0];
+const ST = { active: 'green', pending: 'amber', inactive: 'gray' };
+const SVG = p => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', status: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bal: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  sk: '<path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/>', tg: '<path d="m21 4-18 7.5 6 2L11 20l3.5-4.5L19 19z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', pay: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  conv: '<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>', click: '<path d="m9 9 5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', cal: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', back: '<path d="M19 12H5M11 18l-6-6 6-6"/>', wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+};
+
+/* ---------- SAMPLE detail data for this affiliate (replace with your API) ---------- */
+const r = rng(A.id * 7 + 1);
+const pick = arr => arr[Math.floor(r() * arr.length)];
+const nameOf = e => e.replace(/@.*/, '').split(/[._\-\d]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+const PLACES = [['United States', 'California', 'Los Angeles'], ['United Kingdom', 'England', 'London'], ['Canada', 'Ontario', 'Toronto'], ['Morocco', 'Rabat-Salé-Kénitra', 'Rabat'], ['Bangladesh', 'Dhaka', 'Dhaka'], ['Netherlands', 'North Holland', 'Amsterdam'], ['Malaysia', 'Selangor', 'Shah Alam']];
+const place = pick(PLACES);
+const P = { name: nameOf(A.email), mobile: `+1 555 01${pad2(Math.floor(r() * 100))}`, country: place[0], state: place[1], city: place[2] };
+
+const camps = Object.keys(COUPONS);
+const LINKS = Array.from({ length: A.status === 'pending' ? 0 : 2 + Math.floor(r() * 5) }, (_, i) => {
+  const c = pick(camps), cp = CAMPAIGNS.find(x => x.name === c) || CAMPAIGNS[0];
+  return { id: 1000 + A.id * 10 + i, coupon: COUPONS[c][Math.floor(r() * COUPONS[c].length)] + (i ? '-' + A.id : ''), campaign: c, commission: cp.commission, type: cp.type, status: r() > .15 ? 'active' : 'paused', from: cp.from, to: cp.to, created: new Date(Math.min(Date.now() - 36e5, A.created.getTime() + (i + 1) * 864e5)) };
+});
+const CONV = CONVERSIONS.filter(c => A.status !== 'pending' && c.affiliate === A.email);
+const BROWSERS = ['Chrome', 'Chrome', 'Safari', 'Firefox', 'Edge', 'Samsung Internet'], OSES = { Desktop: ['Windows', 'Windows', 'Mac OS', 'Linux'], Mobile: ['Android', 'iOS'], Bot: ['Unknown'], Tablet: ['iPadOS', 'Android'] };
+const REFS = ['reddit.com', 'google.com', 'Direct', 't.me', 'facebook.com', 'x.com'];
+const CLK = CLICKS.filter(c => A.status !== 'pending' && c.affiliate === A.email).map((c, i) => { const h = (c.ip.length * 31 + i * 17 + c.date.getMinutes()) >>> 0; return { ...c, browser: c.device === 'Bot' ? 'Bot' : BROWSERS[h % BROWSERS.length], os: OSES[c.device][h % OSES[c.device].length], ref: REFS[h % REFS.length] }; });
+const PAYS = []; {
+  const n = A.status === 'active' ? Math.floor(r() * 6) : 0;
+  const span = Math.max(0, Date.now() - A.created.getTime());
+  for (let i = 0; i < n && span > 2 * 864e5; i++) PAYS.push({ id: i + 1, date: new Date(A.created.getTime() + span * (n - i) / (n + 1)), desc: `Weekly payout · ${A.pay === 'N/A' ? 'Bank' : A.pay}`, amount: Math.round((20 + r() * 180) * 100) / 100 });
+}
+const paid = () => PAYS.reduce((s, p) => s + p.amount, 0);
+
+/* ---------- page ---------- */
+const TABS = [['profile', 'Profile', 'user'], ['payments', 'Payments', 'pay'], ['links', 'Links', 'link'], ['conversions', 'Conversions', 'conv'], ['clicks', 'Clicks', 'click']];
+const count = { payments: PAYS.length, links: LINKS.length, conversions: CONV.length, clicks: CLK.length };
+function hero() {
+  $('#crumbN').textContent = P.name; document.title = `${P.name} · VipAccess TV Admin`;
+  const act = A.status === 'pending' ? `<button class="btn ghost-d" data-s="inactive">Reject</button><button class="btn white" data-s="active">${SVG('<path d="m5 12 5 5 9-10"/>')}Approve</button>`
+    : A.status === 'active' ? `<button class="btn ghost-d" data-s="inactive">Deactivate</button>` : `<button class="btn white" data-s="active">Activate</button>`;
+  return `<section class="card hero" aria-label="Affiliate summary">
+    <div class="ph"><a class="back" href="affiliates.html" aria-label="Back to affiliates">${SVG(I.back)}</a>
+      <span class="h-av" style="background:${avColor(A.email)}">${initials(A.email)}</span>
+      <div class="h-t"><h2>${esc(P.name)} <span class="chip ${ST[A.status]}">${A.status}</span></h2><small>Affiliate profile · ID #${A.id} · joined ${ago(A.created)}</small></div>
+      <div class="ph-r" id="heroAct">${act}</div></div>
+    <div class="info num">
+      <div><span class="ic red">${SVG(I.mail)}</span><div style="min-width:0"><small>Email</small><a class="v" href="mailto:${esc(A.email)}">${esc(A.email)}</a></div></div>
+      <div><span class="ic">${SVG(I.status)}</span><div><small>Status</small><span class="chip ${ST[A.status]}">${A.status}</span></div></div>
+      <div><span class="ic good">${SVG(I.bal)}</span><div><small>Balance</small><span class="money ${A.balance ? 'good' : ''}">${usd(A.balance)}</span></div></div>
+      <div><span class="ic">${SVG(I.card)}</span><div><small>Payment method</small><span class="chip ${A.pay === 'N/A' ? 'gray' : 'ink'}">${esc(A.pay)}</span></div></div>
+      <div><span class="ic">${SVG(I.sk)}</span><div style="min-width:0"><small>Skype</small><b>${esc(A.skype) || 'N/A'}</b></div></div>
+      <div><span class="ic red">${SVG(I.tg)}</span><div style="min-width:0"><small>Telegram</small>${A.tg ? `<a class="v" href="https://t.me/${esc(A.tg.replace('@', ''))}" target="_blank" rel="noopener">${esc(A.tg)}</a>` : '<b>N/A</b>'}</div></div>
+    </div></section>
+  <nav class="tabs" role="tablist" aria-label="Affiliate sections">${TABS.map(([k, l, ic]) => `<a href="#${k}" role="tab" data-t="${k}" aria-selected="false" aria-controls="p-${k}">${SVG(I[ic])}${l}${count[k] !== undefined ? `<i>${count[k]}</i>` : ''}</a>`).join('')}</nav>
+  ${TABS.map(([k]) => `<div class="pane" id="p-${k}" role="tabpanel" hidden></div>`).join('')}`;
+}
+
+/* Profile */
+function profile() {
+  $('#p-profile').innerHTML = `<div class="grid">
+    <section class="c7 card"><div class="hd"><h2>Profile information</h2></div><div class="bd"><dl class="dl">
+      <dt>Name</dt><dd>${esc(P.name)}</dd><dt>Mobile</dt><dd class="num">${esc(P.mobile)}</dd><dt>Email</dt><dd>${esc(A.email)}</dd>
+      <dt>Country</dt><dd>${esc(P.country)}</dd><dt>State</dt><dd>${esc(P.state)}</dd><dt>City</dt><dd>${esc(P.city)}</dd><dt>Moderator</dt><dd>${esc(A.moderator)}</dd></dl></div></section>
+    <section class="c5 card"><div class="hd"><h2>Additional information</h2></div><div class="bd">
+      <div class="box"><span class="ic">${SVG(I.web)}</span><div><small>Website</small>${A.web ? `<a href="${esc(A.web)}" target="_blank" rel="noopener">${esc(A.web)}</a>` : '<b>N/A</b>'}</div></div>
+      <div class="box"><span class="ic">${SVG(I.cal)}</span><div><small>Registered at</small><b class="num">${fmtDT(A.created)}</b></div></div>
+      <div class="box"><span class="ic">${SVG(I.cal)}</span><div><small>Created at</small><b class="num">${fmtDT(A.created)}</b></div></div>
+      <div class="mini num"><div><small>Clicks</small><b>${fmt(CLK.length)}</b></div><div><small>Conversions</small><b>${CONV.length}</b></div><div><small>CR</small><b>${CLK.length ? (CONV.length / CLK.length * 100).toFixed(2) : '0.00'}%</b></div></div>
+    </div></section></div>`;
+}
+
+/* Payments */
+let pFrom = '', pTo = '';
+function payments() {
+  const L = PAYS.filter(p => (!pFrom || p.date >= new Date(pFrom + 'T00:00:00')) && (!pTo || p.date <= new Date(pTo + 'T23:59:59'))).sort((a, b) => b.date - a.date);
+  $('#p-payments').innerHTML = `
+    <div class="sums num">
+      <div class="card sum-c dark"><div class="l">Total profit<span>${SVG(I.wallet)}</span></div><div class="v">${usd(paid() + A.balance)}</div><div class="f">Earned from conversions</div></div>
+      <div class="card sum-c"><div class="l">Total paid<span>${SVG(I.bal)}</span></div><div class="v">${usd(paid())}</div><div class="f">${PAYS.length} payment${PAYS.length === 1 ? '' : 's'} made</div></div>
+      <div class="card sum-c hot"><div class="l">Current balance<span>${SVG(I.card)}</span></div><div class="v">${usd(A.balance)}</div><div class="f">Outstanding amount</div></div>
+    </div>
+    <section class="card panel" aria-label="Payment history">
+      <div class="ph"><div><h2>Payment history</h2><small>${L.length} of ${PAYS.length} payments${pFrom || pTo ? ' · filtered' : ''}</small></div>
+        <div class="ph-r"><button class="btn red" id="payBtn" ${A.balance > 0 ? '' : 'disabled title="No outstanding balance"'}>${SVG(I.bal)}Pay ${usd(A.balance)}</button></div></div>
+      <div class="pb">
+        <div class="pay-bar" style="margin-bottom:6px"><label class="fld"><span>From</span><input type="date" id="pFrom" value="${pFrom}" /></label><label class="fld"><span>To</span><input type="date" id="pTo" value="${pTo}" /></label>${pFrom || pTo ? '<button class="btn ghost" id="pClr">Clear</button>' : ''}</div>
+        <div class="tbl-w"><table class="tbl cards num"><thead><tr><th>No</th><th>Date</th><th>Description</th><th class="r">Amount</th></tr></thead><tbody>
+        ${L.map((p, i) => `<tr><td class="no muted">${i + 1}</td><td data-label="Date"><span class="when">${ICON.cal}${fmtDT(p.date)}</span></td><td data-label="Description" class="wide">${esc(p.desc)}</td><td class="r" data-label="Amount"><span class="money good">${usd(p.amount)}</span></td></tr>`).join('') ||
+          `<tr class="empty-row"><td colspan="4"><div class="empty"><b>No payments yet</b>${pFrom || pTo ? 'No payments in this date range.' : 'Payments you send to this affiliate show up here.'}</div></td></tr>`}
+        </tbody></table></div></div></section>`;
+  $('#pFrom').onchange = e => { pFrom = e.target.value; payments(); };
+  $('#pTo').onchange = e => { pTo = e.target.value; payments(); };
+  if ($('#pClr')) $('#pClr').onclick = () => { pFrom = pTo = ''; payments(); };
+  $('#payBtn').onclick = payModal;
+}
+function payModal() {
+  openModal(`<h3>Pay ${esc(P.name)}</h3>
+    <p class="note" style="margin:-6px 0 14px">Outstanding balance <b style="color:var(--ink)">${usd(A.balance)}</b> · method <b style="color:var(--ink)">${esc(A.pay)}</b></p>
+    <div class="row2"><label class="fld"><span>Amount (USD)</span><input name="amt" type="number" step="0.01" min="0.01" max="${A.balance}" required value="${A.balance.toFixed(2)}" /></label>
+      <label class="fld"><span>Date</span><input name="date" type="date" required value="${new Date().toISOString().slice(0, 10)}" /></label></div>
+    <label class="fld"><span>Description</span><input name="desc" maxlength="80" value="Weekly payout · ${esc(A.pay === 'N/A' ? 'Bank' : A.pay)}" /></label>
+    <p id="fErr" style="color:var(--red);font-weight:700;font-size:12px;min-height:16px"></p>
+    <div class="md-f"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn red">Confirm payment</button></div>`, f => {
+    const amt = Math.round(+f.amt.value * 100) / 100;
+    if (!(amt > 0)) { $('#fErr').textContent = 'Enter an amount above $0.'; return false; }
+    if (amt > A.balance + 1e-9) { $('#fErr').textContent = `Amount can't be more than the balance (${usd(A.balance)}).`; return false; }
+    PAYS.push({ id: PAYS.length + 1, date: new Date(f.date.value + 'T12:00:00'), desc: f.desc.value.trim() || 'Payout', amount: amt });
+    A.balance = Math.round((A.balance - amt) * 100) / 100; count.payments = PAYS.length;
+    render(); toast(`${usd(amt)} paid to ${P.name}`);
+  });
+}
+
+/* Links */
+function links() {
+  $('#p-links').innerHTML = `<section class="card panel" aria-label="Links and coupons"><div class="ph"><div><h2>Affiliate links &amp; coupons</h2><small>${LINKS.length} link${LINKS.length === 1 ? '' : 's'} · ${LINKS.filter(l => l.status === 'active').length} active</small></div></div>
+    <div class="pb"><div class="tbl-w"><table class="tbl cards num"><thead><tr><th>No</th><th>Coupon</th><th>Campaign</th><th>Commission</th><th>Status</th><th>Duration</th><th>Created</th></tr></thead><tbody>
+    ${LINKS.map((l, i) => `<tr><td class="no muted">${i + 1}</td><td data-label="Coupon"><span class="code">${esc(l.coupon)}</span></td><td data-label="Campaign"><span class="chip ink">${esc(l.campaign)}</span></td>
+      <td data-label="Commission"><b>${l.commission}%</b> <span class="faint" style="font-size:11px">${l.type}</span></td><td data-label="Status"><span class="chip ${l.status === 'active' ? 'green' : 'gray'}">${l.status}</span></td>
+      <td data-label="Duration" class="wide"><span class="faint">${fmtD(l.from)} → ${fmtD(l.to)}</span></td><td data-label="Created"><span class="when">${ICON.cal}${fmtD(l.created)}</span></td></tr>`).join('') ||
+      `<tr class="empty-row"><td colspan="7"><div class="empty"><b>No links yet</b>${A.status === 'pending' ? 'Approve this affiliate so they can create links.' : 'This affiliate hasn’t created any links.'}</div></td></tr>`}
+    </tbody></table></div></div></section>`;
+}
+
+/* Conversions */
+function conversions() {
+  const tot = CONV.reduce((s, c) => s + c.commission, 0);
+  $('#p-conversions').innerHTML = `<section class="card panel" aria-label="Conversions"><div class="ph"><div><h2>Conversions</h2><small>${CONV.length} conversion${CONV.length === 1 ? '' : 's'} · ${usd(tot)} commission</small></div></div>
+    <div class="pb"><div class="tbl-w"><table class="tbl cards num"><thead><tr><th>No</th><th class="r">Commission</th><th>Link</th><th>Campaign</th><th>Country</th><th>Date</th><th>Payment</th></tr></thead><tbody>
+    ${CONV.map((c, i) => `<tr><td class="no muted">${i + 1}</td><td class="r" data-label="Commission"><span class="money good">$${c.commission}</span></td><td data-label="Link"><span class="code">${esc(c.coupon)}</span></td>
+      <td data-label="Campaign"><span class="chip ink">${esc(c.campaign)}</span></td><td data-label="Country">${cc(c.country)}</td><td data-label="Date"><span class="when">${ICON.cal}${fmtDT(c.date)}</span></td>
+      <td data-label="Payment"><span class="chip ${c.payment === 'release' ? 'green' : 'amber'}">${c.payment}</span></td></tr>`).join('') ||
+      `<tr class="empty-row"><td colspan="7"><div class="empty"><b>No conversions yet</b>Conversions from this affiliate’s links show up here.</div></td></tr>`}
+    </tbody></table></div></div></section>`;
+}
+
+/* Clicks */
+let cPage = 1; const CPER = 20;
+function clicks() {
+  const pages = Math.max(1, Math.ceil(CLK.length / CPER)), s = CLK.slice((cPage - 1) * CPER, cPage * CPER);
+  $('#p-clicks').innerHTML = `<section class="card panel" aria-label="Clicks"><div class="ph"><div><h2>Clicks</h2><small>${fmt(CLK.length)} clicks · last 7 days (older days sampled)</small></div></div>
+    <div class="pb"><div class="tbl-w"><table class="tbl cards num"><thead><tr><th>No</th><th>Campaign</th><th>Link</th><th>Country</th><th>Device</th><th>Browser</th><th>OS</th><th>IP</th><th>Referrer</th><th class="r">Date</th></tr></thead><tbody>
+    ${s.map((c, i) => `<tr><td class="no muted">${(cPage - 1) * CPER + i + 1}</td><td data-label="Campaign" class="wide"><span class="chip ink">${esc(c.campaign)}</span></td><td data-label="Link"><span class="code">${esc(c.coupon)}</span></td>
+      <td data-label="Country"><span class="cc" title="${esc(COUNTRY[c.country] || c.country)}"><i>${c.country}</i></span></td><td data-label="Device">${c.device}</td><td data-label="Browser">${c.browser}</td><td data-label="OS">${c.os}</td>
+      <td data-label="IP"><span class="ip">${esc(c.ip)}</span></td><td data-label="Referrer"><span class="faint">${c.ref}</span></td><td class="r" data-label="Date"><span class="when">${ICON.cal}${fmtDT(c.date)}</span></td></tr>`).join('') ||
+      `<tr class="empty-row"><td colspan="10"><div class="empty"><b>No clicks yet</b>Clicks on this affiliate’s links show up here.</div></td></tr>`}
+    </tbody></table></div><div class="pager"><small>${CLK.length ? `Showing ${(cPage - 1) * CPER + 1}–${(cPage - 1) * CPER + s.length} of ${fmt(CLK.length)}` : ''}</small><div class="pg" id="cPg"></div></div></div></section>`;
+  pager($('#cPg'), cPage, pages, p => { cPage = p; clicks(); });
+}
+
+const PANES = { profile, payments, links, conversions, clicks };
+function show() {
+  const t = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
+  $$('.tabs a').forEach(a => a.setAttribute('aria-selected', a.dataset.t === t));
+  $$('.pane').forEach(p => p.hidden = p.id !== 'p-' + t);
+  PANES[t]();
+}
+function render() {
+  $('#main').innerHTML = hero();
+  $('#heroAct').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b) return; const s = b.dataset.s; A.status = s; render(); toast(`${P.name} is now ${s}`); };
+  show();
+}
+addEventListener('hashchange', show);
+render();
+</script>
+</body>
+</html>

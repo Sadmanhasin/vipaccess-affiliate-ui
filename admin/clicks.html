@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<meta name="theme-color" content="#F5F4F2" />
+<title>Clicks · VipAccess TV Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+<style>
+.ph-r .sel{width:190px}
+.ph-r .sel.sm{width:120px}
+.dev{font-size:11.5px;font-weight:700;color:var(--muted)}
+.camp b{display:block;font-size:12.5px}
+.camp small{font-size:11px;color:var(--muted);font-weight:600}
+@media (max-width:767px){ .ph-r .sel,.ph-r .sel.sm{width:auto;flex:1 1 45%} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hello"><div class="crumb"><a href="index.html">Dashboard</a> / <b>Clicks</b></div><h1>Clicks</h1></div>
+    <div class="top-r"><span class="tot hide-m">Auto refresh <b id="cd">60s</b></span><button class="btn ghost pill" id="csv">CSV</button></div>
+  </header>
+  <script src="admin.js"></script>
+  <script>shell('clicks');</script>
+  <main class="wrap">
+    <section class="card panel" aria-label="Clicks">
+      <div class="ph"><div><h2>Click log</h2><small id="sub">—</small></div>
+        <div class="ph-r" id="filters"></div></div>
+      <div class="pb">
+        <div class="toolbar"><label class="search grow"><input id="q" type="search" placeholder="Search campaign, coupon or IP…" aria-label="Search clicks" /></label><span class="tot soft"><b id="found">0</b> results</span></div>
+        <div class="tbl-w"><table class="tbl cards num">
+          <thead><tr><th>No</th><th>Campaign</th><th>Coupon</th><th>Country</th><th>IP</th><th>Device</th><th>Affiliate</th><th class="r">Date</th></tr></thead>
+          <tbody id="rows"></tbody></table></div>
+        <div class="pager"><small id="showing"></small><div class="pg" id="pg"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+$('.search').insertAdjacentHTML('afterbegin', ICON.search);
+$('#csv').insertAdjacentHTML('afterbegin', ICON.down);
+const affs = [...new Set(CLICKS.map(c => c.affiliate))].sort();
+$('#filters').innerHTML = selHTML('aff', [['all', 'All affiliates'], ...affs.map(a => [a, a])], 'all', 'Affiliate')
+  + selHTML('per', [[25, '25 / page'], [50, '50 / page'], [100, '100 / page']], 25, 'Rows per page')
+  + selHTML('period', [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days']], 'today', 'Period');
+$$('#filters .sel')[1].classList.add('sm');
+let aff = 'all', per = 25, period = 'today', q = '', page = 1;
+$('#aff').onchange = e => { aff = e.target.value; page = 1; render(); };
+$('#per').onchange = e => { per = +e.target.value; page = 1; render(); };
+$('#period').onchange = e => { period = e.target.value; page = 1; render(); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim().toLowerCase(); page = 1; render(); }, 150); };
+
+function list() {
+  const from = period === '7d' ? sod(6) : period === 'yesterday' ? sod(1) : sod(0), to = period === 'yesterday' ? sod(0) : new Date(8.64e15);
+  return CLICKS.filter(c => c.date >= from && c.date < to && (aff === 'all' || c.affiliate === aff) && (!q || (c.campaign + ' ' + c.coupon + ' ' + c.ip + ' ' + c.country).toLowerCase().includes(q)));
+}
+function render() {
+  const L = list(), pages = Math.max(1, Math.ceil(L.length / per)); page = Math.min(page, pages);
+  const s = L.slice((page - 1) * per, page * per);
+  $('#found').textContent = fmt(L.length);
+  $('#sub').textContent = `${{ today: 'Today', yesterday: 'Yesterday', '7d': 'Last 7 days' }[period]} · ${aff === 'all' ? 'all affiliates' : aff}${period === '7d' ? ' · older days sampled' : ''}`;
+  $('#rows').innerHTML = s.map((c, i) => `<tr><td class="no muted">${(page - 1) * per + i + 1}</td>
+    <td data-label="Campaign" class="wide"><span class="chip ink">${esc(c.campaign)}</span></td>
+    <td data-label="Coupon"><span class="code">${esc(c.coupon)}</span></td>
+    <td data-label="Country">${cc(c.country)}</td>
+    <td data-label="IP"><span class="ip">${esc(c.ip)}</span></td>
+    <td data-label="Device"><span class="dev">${c.device}</span></td>
+    <td data-label="Affiliate" class="wide"><a class="mail" href="${affUrl(c.affiliate)}">${esc(c.affiliate)}</a></td>
+    <td class="r" data-label="Date"><span class="when">${ICON.cal}${fmtDT(c.date)}</span></td></tr>`).join('') ||
+    `<tr class="empty-row"><td colspan="8"><div class="empty"><b>No clicks</b>No clicks match these filters yet.</div></td></tr>`;
+  $('#showing').textContent = L.length ? `Showing ${(page - 1) * per + 1}–${(page - 1) * per + s.length} of ${fmt(L.length)}` : '';
+  pager($('#pg'), page, pages, p => { page = p; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+$('#csv').onclick = () => {
+  const rows = [['Campaign', 'Coupon', 'Country', 'IP', 'Device', 'Affiliate', 'Date'], ...list().map(c => [c.campaign, c.coupon, c.country, c.ip, c.device, c.affiliate, c.date.toISOString()])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = `clicks-${period}.csv`; a.click(); toast('CSV downloaded');
+};
+render();
+let left = 60; setInterval(() => { left--; if (left <= 0) { left = 60; render(); } $('#cd').textContent = left + 's'; }, 1000);
+</script>
+</body>
+</html>
